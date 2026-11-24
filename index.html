@@ -1290,7 +1290,70 @@
           viewer.viewReset();
         });
       }
+
+      // Any hand on the viewer, its control panel or the view menu means the
+      // student has looked at the model on purpose, so that view is worth keeping.
+      var touched = function() { galleryViewTouched = true; };
+      var viewerBox = domElement.parentElement || domElement;
+      viewerBox.addEventListener('pointerdown', touched, true);
+      viewerBox.addEventListener('wheel', touched, { capture: true, passive: true });
+      if (viewMenu) viewMenu.addEventListener('change', touched);
+
+      applyPendingGalleryView();
     }
+
+    // gallery_view is the camera the gallery preview opens on. It is only
+    // written once the student has handled the view: an untouched camera sits
+    // at the boot position, and saving that would replace the preview's own
+    // fit-to-model framing with a worse one. A view that came in with the
+    // project is passed back out unchanged until they move it.
+    var galleryViewTouched = false;
+    var loadedGalleryView = null;
+
+    function galleryViewValid(v) {
+      return !!v && [v.radius, v.theta, v.phi].every(function(n) { return typeof n === 'number' && isFinite(n); }) &&
+        v.radius > 0 && Array.isArray(v.target) && v.target.length === 3 &&
+        v.target.every(function(n) { return typeof n === 'number' && isFinite(n); });
+    }
+
+    function applyPendingGalleryView() {
+      var proc = window.Blockscad && window.Blockscad.gProcessor;
+      var c = proc && proc.viewer && proc.viewer.controls;
+      if (!loadedGalleryView || !c || !c.targetSpherical || !c.targetTarget) return;
+      var v = loadedGalleryView;
+      var radius = Math.max(c.minDistance, Math.min(c.maxDistance, v.radius));
+      var phi = Math.max(c.minPhi, Math.min(c.maxPhi, v.phi));
+      // Both the live and the target state, so it lands at once instead of
+      // gliding in from the boot camera.
+      c.spherical.radius = c.targetSpherical.radius = radius;
+      c.spherical.theta = c.targetSpherical.theta = v.theta;
+      c.spherical.phi = c.targetSpherical.phi = phi;
+      c.target.fromArray(v.target);
+      c.targetTarget.fromArray(v.target);
+      c.startAnimating();
+    }
+
+    window.applyGalleryView = function(v) {
+      galleryViewTouched = false;
+      loadedGalleryView = galleryViewValid(v) ? {
+        radius: v.radius, theta: v.theta, phi: v.phi, target: v.target.slice()
+      } : null;
+      applyPendingGalleryView();
+      return !!loadedGalleryView;
+    };
+
+    window.getGalleryView = function() {
+      var proc = window.Blockscad && window.Blockscad.gProcessor;
+      var c = proc && proc.viewer && proc.viewer.controls;
+      if (!galleryViewTouched || !c || !c.targetSpherical || !c.targetTarget) return loadedGalleryView;
+      var v = {
+        radius: c.targetSpherical.radius,
+        theta: c.targetSpherical.theta,
+        phi: c.targetSpherical.phi,
+        target: c.targetTarget.toArray()
+      };
+      return galleryViewValid(v) ? v : loadedGalleryView;
+    };
 
     function addViewerControls(viewer) {
       var container = viewer.renderer.domElement.parentElement;

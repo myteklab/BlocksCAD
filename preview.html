@@ -2004,17 +2004,53 @@
         return true;
     }
 
+    /* The editor saves the view a student settled on as gallery_view
+       (spherical radius, theta, phi plus the orbit target, the state these
+       controls keep). It goes into both the live and target state so the
+       camera lands there instead of gliding in. A project without one, or
+       with one that does not add up, gets frameModel() as before. */
+    function applySavedView(view) {
+        var v = Blockscad.gProcessor && Blockscad.gProcessor.viewer;
+        var c = v && v.controls;
+        if (!view || !c || !c.targetSpherical || !c.targetTarget || !c.spherical) return false;
+        var nums = [view.radius, view.theta, view.phi];
+        var t = view.target;
+        if (!Array.isArray(t) || t.length !== 3) return false;
+        nums = nums.concat(t);
+        for (var i = 0; i < nums.length; i++) {
+            if (typeof nums[i] !== 'number' || !isFinite(nums[i])) return false;
+        }
+        if (view.radius <= 0) return false;
+        try {
+            var radius = Math.max(c.minDistance, Math.min(c.maxDistance, view.radius));
+            var phi = Math.max(c.minPhi, Math.min(c.maxPhi, view.phi));
+            c.spherical.radius = c.targetSpherical.radius = radius;
+            c.spherical.theta = c.targetSpherical.theta = view.theta;
+            c.spherical.phi = c.targetSpherical.phi = phi;
+            c.target.fromArray(t);
+            c.targetTarget.fromArray(t);
+            c.startAnimating();
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function placeCamera(view) {
+        return applySavedView(view) || frameModel();
+    }
+
     /* Twice: the app runs its own view pass after a render, and a single early
        call is overwritten. Not a long ladder, because reset() also clears the
        group's rotation and would undo a viewer who started spinning the model
        straight away. Anything they do stops it outright. */
-    function frameSoon() {
+    function frameSoon(view) {
         var cancelled = false;
         function stop() { cancelled = true; }
         window.addEventListener('pointerdown', stop, { once: true });
         window.addEventListener('wheel', stop, { once: true });
-        frameModel();
-        setTimeout(function () { if (!cancelled) frameModel(); }, 700);
+        placeCamera(view);
+        setTimeout(function () { if (!cancelled) placeCamera(view); }, 700);
     }
 
     function showHint() {
@@ -2047,7 +2083,7 @@
         showHint();
     }
 
-    function build(xml) {
+    function build(xml, view) {
         try {
             Blockscad.workspace.clear();
             if (xml) {
@@ -2073,7 +2109,7 @@
             isolateViewer();
             fitViewer();
             watchViewerBox();
-            frameSoon();
+            frameSoon(view);
             reveal();
         }
 
@@ -2125,7 +2161,8 @@
             try { data = JSON.parse(data); } catch (err) { data = null; }
         }
         var xml = data && typeof data.xml === 'string' ? data.xml : '';
-        whenReady(function () { build(xml); });
+        var view = data && data.gallery_view && typeof data.gallery_view === 'object' ? data.gallery_view : null;
+        whenReady(function () { build(xml, view); });
     });
 
     window.parent.postMessage({ type: 'PREVIEW_READY' }, '*');
