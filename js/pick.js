@@ -138,6 +138,12 @@
     return tag;
   }
 
+  function tagOfHole(point) {
+    var tag = -1;
+    flatParts().forEach(function (p) { if (p.cut && insideOutlines(point.x, point.y, p.outlines)) tag = p.n; });
+    return tag;
+  }
+
   function flatOverlay(tags) {
     var g = new THREE.Geometry();
     flatParts().forEach(function (p) {
@@ -241,6 +247,13 @@
     var ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, v.camera);
     var hit = ray.intersectObject(v.mesh, false)[0];
+    if (!hit && flat) {
+      // Through a hole. In a flat shape that is the only place to click on what cut it.
+      var up = v.mesh.localToWorld(new THREE.Vector3(0, 0, 1)).sub(v.mesh.localToWorld(new THREE.Vector3(0, 0, 0)));
+      var at = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(up.normalize(), v.mesh.localToWorld(new THREE.Vector3(0, 0, 0.05))));
+      var cutter = at && blockForTag(tagOfHole(v.mesh.worldToLocal(at.clone())));
+      if (cutter) return Pick.show(cutter);
+    }
     if (!hit) {
       if (selectedBlock()) Blockly.selected.unselect();
       paint(null);
@@ -272,6 +285,7 @@
     return true;
   }
 
+  Pick.at = pickAt;
   Pick.blockForTag = blockForTag;
   Pick.show = function (block) {
     block.select();

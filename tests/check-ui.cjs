@@ -163,6 +163,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const flat = await h.render(w);
       assert.equal(flat.blockParts.length, 2);
       assert.deepEqual(Array.from(S.shownTables.blocks, (id) => S.workspace.getBlockById(id).type), ['square', 'circle']);
+      const v = proc.viewer;
+      v.renderer.domElement.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 400 });
+      v.camera.position.set(0, 0, 60);
+      v.camera.up.set(0, 1, 0);
+      v.camera.aspect = 1;
+      v.camera.lookAt(new w.THREE.Vector3(0, 0, 0));
+      v.camera.updateProjectionMatrix();
+      w.BlockPick.at(200, 200);
+      assert.equal(w.Blockly.selected && w.Blockly.selected.type, 'circle');
+      const edge = new w.THREE.Vector3(8, 8, 0.1).project(v.camera);
+      w.BlockPick.at((edge.x + 1) * 200, (1 - edge.y) * 200);
+      assert.equal(w.Blockly.selected && w.Blockly.selected.type, 'square');
     }
   };
 
