@@ -1,0 +1,192 @@
+<xml xmlns="https://blockscad3d.com">
+  <version num="1.13.0"></version>
+  <color rgba="255,128,255"></color>
+  <block type="bs_slider" id="Oc)0{Q|Bx|VNtkAbi|.B" x="20" y="20">
+    <field name="VAR">teeth</field>
+    <field name="MIN">8</field>
+    <field name="MAX">40</field>
+    <field name="START">16</field>
+  </block>
+  <block type="bs_slider" id="D!_9nptM|.n|hRc/b`28" x="20" y="80">
+    <field name="VAR">thick</field>
+    <field name="MIN">4</field>
+    <field name="MAX">15</field>
+    <field name="START">6</field>
+  </block>
+  <block type="bs_slider" id="=w|8!:Kf]T-%N/VbxNmw" x="20" y="140">
+    <field name="VAR">hole</field>
+    <field name="MIN">2</field>
+    <field name="MAX">6</field>
+    <field name="START">3</field>
+  </block>
+  <block type="color" id="T.!CiDE(|@k)gS;z5f(J" x="20" y="200">
+    <value name="COLOR">
+      <shadow type="colour_picker" id="WO}(Ks=VC`~i;]e;j7wD">
+        <field name="COLOUR">#f4a261</field>
+      </shadow>
+    </value>
+    <statement name="A">
+      <block type="difference" id="tM`=P3U6?D@W6_Q*F[4C">
+        <statement name="A">
+          <block type="union" id="nTtKmy1mqhN,d`Vgt.SX">
+            <statement name="A">
+              <block type="cylinder" id="`j.fOi|y(?UkGW,1B6OV">
+                <field name="LOCKED">TRUE</field>
+                <field name="CENTERDROPDOWN">false</field>
+                <value name="RAD1">
+                  <block type="math_arithmetic" id="CU{)XO7i#f-8TRk7(sBi">
+                    <field name="OP">MINUS</field>
+                    <value name="A">
+                      <block type="variables_get" id="F{]PoVc*0u7u5gVg97U.">
+                        <field name="VAR">teeth</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <shadow type="math_number" id="75~V~DIt2ZULs-c,-`uF">
+                        <field name="NUM">1.2</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+                <value name="RAD2">
+                  <block type="math_arithmetic" id="K5:VJ_5[6J0YG#w###x9">
+                    <field name="OP">MINUS</field>
+                    <value name="A">
+                      <block type="variables_get" id="-O=_/2?!W#H6s`VEGb?Y">
+                        <field name="VAR">teeth</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <shadow type="math_number" id=";4uGg!70EBz`,[+??!bh">
+                        <field name="NUM">1.2</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+                <value name="HEIGHT">
+                  <block type="variables_get" id="`Wm?mu@iwM+dkA!3`z=r">
+                    <field name="VAR">thick</field>
+                  </block>
+                </value>
+              </block>
+            </statement>
+            <statement name="PLUS0">
+              <block type="bs_pattern_circle" id="ERg%8~F?La5VmYcJ{Ly?">
+                <field name="TURN">true</field>
+                <value name="COUNT">
+                  <block type="variables_get" id="A1@3J/WJSV{eh:ol#O.E">
+                    <field name="VAR">teeth</field>
+                  </block>
+                </value>
+                <value name="RAD">
+                  <block type="variables_get" id="ML{XgX2I3mR-ra-HGfjQ">
+                    <field name="VAR">teeth</field>
+                  </block>
+                </value>
+                <statement name="A">
+                  <block type="translate" id="j*]T*io/04xMWPde7SR2">
+                    <value name="XVAL">
+                      <shadow type="math_number" id="xfW~c/|mQ)xG)`,XZDVA">
+                        <field name="NUM">0</field>
+                      </shadow>
+                    </value>
+                    <value name="YVAL">
+                      <shadow type="math_number" id="wuj@gus673;pOb-i]!9-">
+                        <field name="NUM">0</field>
+                      </shadow>
+                    </value>
+                    <value name="ZVAL">
+                      <block type="math_arithmetic" id="RVg:w5!#-?dHIhrK;Xa~">
+                        <field name="OP">DIVIDE</field>
+                        <value name="A">
+                          <block type="variables_get" id="_)u5key[=/8)WG2U)xZK">
+                            <field name="VAR">thick</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <shadow type="math_number" id="_uOE(@t;w6,Z%%JA+P8N">
+                            <field name="NUM">2</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </value>
+                    <statement name="A">
+                      <block type="cube" id="=#WGf~v~yCw+A(2vKn4f">
+                        <field name="CENTERDROPDOWN">true</field>
+                        <value name="XVAL">
+                          <shadow type="math_number" id="eOE~{l6W6rhYZZ:0I?N@">
+                            <field name="NUM">4</field>
+                          </shadow>
+                        </value>
+                        <value name="YVAL">
+                          <shadow type="math_number" id="AmFXd1K{%b#uWyRu^Xqa">
+                            <field name="NUM">2.6</field>
+                          </shadow>
+                        </value>
+                        <value name="ZVAL">
+                          <block type="variables_get" id="OCG0A4TA:%f@p,a~jXyq">
+                            <field name="VAR">thick</field>
+                          </block>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="MINUS0">
+          <block type="translate" id="KsQqFYyFR[2WH^1-HUcJ">
+            <value name="XVAL">
+              <shadow type="math_number" id="pMVF49m!`xUYo~@^w(_?">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="X2up?r#q}b`d2_0O/4i9">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id=")`a|7M+B,Vb[qZJ!@=5!">
+                <field name="NUM">-1</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="cylinder" id="1h-rn{E:kRozeT@HE,.~">
+                <field name="LOCKED">TRUE</field>
+                <field name="CENTERDROPDOWN">false</field>
+                <value name="RAD1">
+                  <block type="variables_get" id=";IXNdKME|s7FKDKAQc//">
+                    <field name="VAR">hole</field>
+                  </block>
+                </value>
+                <value name="RAD2">
+                  <block type="variables_get" id="[-_|d(Aj}e}m.!eJiaQX">
+                    <field name="VAR">hole</field>
+                  </block>
+                </value>
+                <value name="HEIGHT">
+                  <block type="math_arithmetic" id="-CqqHwL]g0]=Gg~1/sJb">
+                    <field name="OP">ADD</field>
+                    <value name="A">
+                      <block type="variables_get" id="i6o5;fg3w#CLJBdZabxi">
+                        <field name="VAR">thick</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <shadow type="math_number" id="Gi/f[gz[E_k0d4Kw0G![">
+                        <field name="NUM">2</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>

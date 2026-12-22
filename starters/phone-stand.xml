@@ -1,0 +1,155 @@
+<xml xmlns="https://blockscad3d.com">
+  <version num="1.13.0"></version>
+  <color rgba="255,128,255"></color>
+  <block type="bs_slider" id="8jq?CWLW8SwBdc?k-in[" x="20" y="20">
+    <field name="VAR">width</field>
+    <field name="MIN">50</field>
+    <field name="MAX">100</field>
+    <field name="START">70</field>
+  </block>
+  <block type="bs_slider" id="/V,N#}=j|jb1ZZgF/v,5" x="20" y="80">
+    <field name="VAR">lean</field>
+    <field name="MIN">10</field>
+    <field name="MAX">35</field>
+    <field name="START">25</field>
+  </block>
+  <block type="color" id="4Byiz}D7D@bWYItDw34+" x="20" y="140">
+    <value name="COLOR">
+      <shadow type="colour_picker" id="ZO8n0qK3!3pgS!af_Yd+">
+        <field name="COLOUR">#2a9d8f</field>
+      </shadow>
+    </value>
+    <statement name="A">
+      <block type="union" id="T7kHA=UJwSuUhF!E#`BH">
+        <mutation plus="1"></mutation>
+        <statement name="A">
+          <block type="cube" id="@XD#qcIn6d`{Q2x8.5bo">
+            <field name="CENTERDROPDOWN">false</field>
+            <value name="XVAL">
+              <block type="variables_get" id="sub/(BUHxqKL4pBOBG=6">
+                <field name="VAR">width</field>
+              </block>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="dQ-{cHn?u@9W8(*{zBUR">
+                <field name="NUM">85</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="*NMo4JGFMQ=!|0x-_T5o">
+                <field name="NUM">5</field>
+              </shadow>
+            </value>
+          </block>
+        </statement>
+        <statement name="PLUS0">
+          <block type="translate" id="r=3}l.tyZa20Wh20UyTP">
+            <value name="XVAL">
+              <shadow type="math_number" id="}[3uLt6f;mT_m#ji{3r6">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="i-k1)Ga*Vn}g0x49aYj7">
+                <field name="NUM">5</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="QfkvDIJ*L8GCXY%io4LW">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="cube" id="uWz3ipNjbH_ErKo^0w,G">
+                <field name="CENTERDROPDOWN">false</field>
+                <value name="XVAL">
+                  <block type="variables_get" id="[,BcUoW;@=ur=LSj2*nu">
+                    <field name="VAR">width</field>
+                  </block>
+                </value>
+                <value name="YVAL">
+                  <shadow type="math_number" id="5(-1-CrI5~A|D=:3[b_.">
+                    <field name="NUM">4</field>
+                  </shadow>
+                </value>
+                <value name="ZVAL">
+                  <shadow type="math_number" id="..w+lf0neJL_qg:]!{c1">
+                    <field name="NUM">14</field>
+                  </shadow>
+                </value>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="PLUS1">
+          <block type="translate" id="XjB/!+lVcQkg+ne~I-:v">
+            <value name="XVAL">
+              <shadow type="math_number" id="j#l/YRwiY1AyT[yBV*?5">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="pE(_9=gQq]2DtN*C6yy-">
+                <field name="NUM">25</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="Wc#uwFEb-uoVQg~CCDHp">
+                <field name="NUM">3</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="simplerotate" id="bTf]9FJ/fKpRxVQ?)NR4">
+                <value name="XVAL">
+                  <block type="math_arithmetic" id="U#p=g83?s]M,vZeUm}r]">
+                    <field name="OP">MINUS</field>
+                    <value name="A">
+                      <shadow type="math_number" id="AR}OA_4ALB=%PHEM{0]?">
+                        <field name="NUM">0</field>
+                      </shadow>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="{}b:2@9UH};/bjV.!%Do">
+                        <field name="VAR">lean</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <value name="YVAL">
+                  <shadow type="math_number" id="DY3+3BtM6*`0P~jdUmQp">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <value name="ZVAL">
+                  <shadow type="math_number" id="sVqIOjluF91./O@)p?4c">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="cube" id="i+ZPN7t]~qXqgQbE7tG#">
+                    <field name="CENTERDROPDOWN">false</field>
+                    <value name="XVAL">
+                      <block type="variables_get" id="|nG9{dlmz;!@K.w4LIPd">
+                        <field name="VAR">width</field>
+                      </block>
+                    </value>
+                    <value name="YVAL">
+                      <shadow type="math_number" id="@Vc?(Dc;dkq1efN4~i1w">
+                        <field name="NUM">5</field>
+                      </shadow>
+                    </value>
+                    <value name="ZVAL">
+                      <shadow type="math_number" id="tl#]`Kdmg{[g%CPu^+s(">
+                        <field name="NUM">90</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>

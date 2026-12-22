@@ -1,0 +1,465 @@
+<xml xmlns="https://blockscad3d.com">
+  <version num="1.13.0"></version>
+  <color rgba="255,128,255"></color>
+  <block type="bs_textbox" id="tH9;K6(~[dRz3M9n-E]*" x="20" y="20">
+    <field name="VAR">letter</field>
+    <field name="TEXT">A</field>
+  </block>
+  <block type="bs_on_floor" id="goGc^I}83z:MM=x//76y" x="20" y="80">
+    <statement name="A">
+      <block type="difference" id="6eS~uQ`RK9i.f4,Q**y2">
+        <mutation minus="5"></mutation>
+        <statement name="A">
+          <block type="color" id="ziU=.fiU=),iPl.EOvF)">
+            <value name="COLOR">
+              <shadow type="colour_picker" id="3:#FwlpmCv|Ly9xpx6M5">
+                <field name="COLOUR">#ffffff</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="bs_round_edges" id="moSRq)~DVHV~:(sOWh^,">
+                <value name="RAD">
+                  <shadow type="math_number" id="wsm9YzX}i3o|-6HK^x(;">
+                    <field name="NUM">2</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="cube" id="D073GVX%AUStX4%;%|3C">
+                    <field name="CENTERDROPDOWN">true</field>
+                    <value name="XVAL">
+                      <shadow type="math_number" id="WFc:i`(-NJEPn?|ng{fX">
+                        <field name="NUM">20</field>
+                      </shadow>
+                    </value>
+                    <value name="YVAL">
+                      <shadow type="math_number" id="02]3|F;K)8r+53|Lx2;z">
+                        <field name="NUM">20</field>
+                      </shadow>
+                    </value>
+                    <value name="ZVAL">
+                      <shadow type="math_number" id="/n+bIQhJg9qm`FDg3u%z">
+                        <field name="NUM">20</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="MINUS0">
+          <block type="translate" id="+rx/IYW6{oQ4;whDu7Lk">
+            <value name="XVAL">
+              <shadow type="math_number" id="uU#x(K!)A:2g+A]aAavH">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="IC;)832YyQ-GHo16LHWD">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="?b%:_|R3@WCYkY*V%?c9">
+                <field name="NUM">9</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="linearextrude" id="h3bVkzW4^,F_|+si(IP?">
+                <field name="CENTERDROPDOWN">false</field>
+                <value name="HEIGHT">
+                  <shadow type="math_number" id="vYm#?L|FKD1;{N+!;yzq">
+                    <field name="NUM">2</field>
+                  </shadow>
+                </value>
+                <value name="TWIST">
+                  <shadow type="math_number" id="r;Fsh^)mlcEcwGfN|R~I">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <value name="XSCALE">
+                  <shadow type="math_number" id="0*?H[fLj?.zib,.Pc0%R">
+                    <field name="NUM">1</field>
+                  </shadow>
+                </value>
+                <value name="YSCALE">
+                  <shadow type="math_number" id="YIhGW:/~l0[[(@K69eSL">
+                    <field name="NUM">1</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="bs_text" id="g7Xs,X:{adgH81zUYLg^">
+                    <field name="FONT">0</field>
+                    <field name="CENTERDROPDOWN">true</field>
+                    <field name="VALIGN">middle</field>
+                    <field name="SPACING">1</field>
+                    <value name="TEXT">
+                      <block type="variables_get" id="cJ?*#W(EkKP}QJNIHb#2">
+                        <field name="VAR">letter</field>
+                      </block>
+                    </value>
+                    <value name="SIZE">
+                      <shadow type="math_number" id=")./+X:g^fnTIKsVI0!q)">
+                        <field name="NUM">13</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="MINUS1">
+          <block type="translate" id=",O^oV+gIRQS4~lZ^5+Kk">
+            <value name="XVAL">
+              <shadow type="math_number" id="5H@AS:L(=VY=lmV}E`Bk">
+                <field name="NUM">-4.5</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="!MG2S6b|OGCnGaMME7ar">
+                <field name="NUM">-5</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="mXRu/nOcW+xm)IH,fhS]">
+                <field name="NUM">-10</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="bs_pattern_grid" id="JEi:vg4f(0dK{7F%}{/q">
+                <value name="COLS">
+                  <shadow type="math_number" id="re_*pY*`vnx3ioLZ?.!S">
+                    <field name="NUM">2</field>
+                  </shadow>
+                </value>
+                <value name="GAPX">
+                  <shadow type="math_number" id="BEH]L0eIK*/(EpFpw@M0">
+                    <field name="NUM">9</field>
+                  </shadow>
+                </value>
+                <value name="ROWS">
+                  <shadow type="math_number" id="Itf{u3OojuhG[9jEHzUZ">
+                    <field name="NUM">3</field>
+                  </shadow>
+                </value>
+                <value name="GAPY">
+                  <shadow type="math_number" id="^@x:8AN;TK1oaK3a@*QO">
+                    <field name="NUM">5</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="sphere" id="2x;fhlL0}vQW_M6j]5h8">
+                    <value name="RAD">
+                      <shadow type="math_number" id=":a6y]Ge4kN83CVQ]Yu*P">
+                        <field name="NUM">1.8</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="MINUS2">
+          <block type="simplerotate" id="b93D|vC9vWB1!Xs=[.)^">
+            <value name="XVAL">
+              <shadow type="math_number" id="DXd?PE|q^1nS5j`=:v_y">
+                <field name="NUM">90</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="_]GZk0BRP96f7DlRzG;h">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="bwM0tIE%_j@nAtzV`K9q">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="translate" id="|NOhICL}RVvBwQUUrru0">
+                <value name="XVAL">
+                  <shadow type="math_number" id="}_/8!snB4d~KmY8DRZ,8">
+                    <field name="NUM">-4</field>
+                  </shadow>
+                </value>
+                <value name="YVAL">
+                  <shadow type="math_number" id="OcGm]S{X%:I(!y+ZP(|h">
+                    <field name="NUM">-4</field>
+                  </shadow>
+                </value>
+                <value name="ZVAL">
+                  <shadow type="math_number" id="zxt%#/LEF:=Pfv(G-X`c">
+                    <field name="NUM">10</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="bs_pattern_grid" id="D;!n4l42x6p+E|+ytBny">
+                    <value name="COLS">
+                      <shadow type="math_number" id="!(7OF5.l|:kR/JbvWirL">
+                        <field name="NUM">2</field>
+                      </shadow>
+                    </value>
+                    <value name="GAPX">
+                      <shadow type="math_number" id="m)~Q~|Es0+TY0,}ej4sP">
+                        <field name="NUM">8</field>
+                      </shadow>
+                    </value>
+                    <value name="ROWS">
+                      <shadow type="math_number" id="P!et`F:(3Sx|*.EXo79k">
+                        <field name="NUM">1</field>
+                      </shadow>
+                    </value>
+                    <value name="GAPY">
+                      <shadow type="math_number" id="6uhY7^)O8`G8KpMmr`xD">
+                        <field name="NUM">1</field>
+                      </shadow>
+                    </value>
+                    <statement name="A">
+                      <block type="sphere" id="_^qoiav^oshr5R5DmL`C">
+                        <value name="RAD">
+                          <shadow type="math_number" id="vyBfD,H!|[h@nlZ7)Drn">
+                            <field name="NUM">1.8</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="MINUS3">
+          <block type="simplerotate" id="yO0r_JuZH{l+y^0?)S(u">
+            <value name="XVAL">
+              <shadow type="math_number" id="QJk0T~Y7?0em:)p.T;zH">
+                <field name="NUM">-90</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="=+hAZeH=+{vmS68#(G#{">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="CiTzO4:YA.xX4OD5_Oqz">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="translate" id="SqQiGkcSL;!O[O@G4Xk0">
+                <value name="XVAL">
+                  <shadow type="math_number" id="y]%tUCxZrA^~U#j{kz^{">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <value name="YVAL">
+                  <shadow type="math_number" id="PEA,Y}|l-?;EXX/:Emi?">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <value name="ZVAL">
+                  <shadow type="math_number" id="UCWoI~#.K(]`6.Az4i.r">
+                    <field name="NUM">10</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="union" id="jydF7PjF3N7G^U9Vr6{g">
+                    <statement name="A">
+                      <block type="sphere" id="c)2I!1@Iylm1AhmIofl]">
+                        <value name="RAD">
+                          <shadow type="math_number" id="_@Iq)r4F[f]]T:33COU/">
+                            <field name="NUM">1.8</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </statement>
+                    <statement name="PLUS0">
+                      <block type="simplerotate" id="c5wgCfW/}QbAjp}-H-I:">
+                        <value name="XVAL">
+                          <shadow type="math_number" id="Lt|UHT(8=B:41{Y28_T1">
+                            <field name="NUM">0</field>
+                          </shadow>
+                        </value>
+                        <value name="YVAL">
+                          <shadow type="math_number" id="RA]M^]=CL?Prj3)9r`xy">
+                            <field name="NUM">0</field>
+                          </shadow>
+                        </value>
+                        <value name="ZVAL">
+                          <shadow type="math_number" id="s0Uj:BG}0lGrS`z0)_~|">
+                            <field name="NUM">45</field>
+                          </shadow>
+                        </value>
+                        <statement name="A">
+                          <block type="bs_pattern_circle" id="awMfA-sGHh+02pHBr7a2">
+                            <field name="TURN">true</field>
+                            <value name="COUNT">
+                              <shadow type="math_number" id="/LS/?W#{HV!E[0wYOUC?">
+                                <field name="NUM">4</field>
+                              </shadow>
+                            </value>
+                            <value name="RAD">
+                              <shadow type="math_number" id="Sd%d__N]Yj[@M1fyCM@Z">
+                                <field name="NUM">6.5</field>
+                              </shadow>
+                            </value>
+                            <statement name="A">
+                              <block type="sphere" id="}I80Ex2SHAzhgi9C6BA|">
+                                <value name="RAD">
+                                  <shadow type="math_number" id="z+|`2#^1O@dy?tooGy*8">
+                                    <field name="NUM">1.8</field>
+                                  </shadow>
+                                </value>
+                              </block>
+                            </statement>
+                          </block>
+                        </statement>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="MINUS4">
+          <block type="simplerotate" id="+D_[2`rHddlmexLOH,`s">
+            <value name="XVAL">
+              <shadow type="math_number" id="6UFx7z!5V)}:GGP;s([+">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="n0!t;Y`//QQ,KUkp5tLE">
+                <field name="NUM">90</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="cEe[|@HfEmYheJr#%C:;">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="translate" id="Ox6s{#[%?1{1=:e)+W{T">
+                <value name="XVAL">
+                  <shadow type="math_number" id="E)y27_VR]J3yO|IwbNEF">
+                    <field name="NUM">-5</field>
+                  </shadow>
+                </value>
+                <value name="YVAL">
+                  <shadow type="math_number" id="@y,z!zi|1Iz{mr?[vE_b">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <value name="ZVAL">
+                  <shadow type="math_number" id="LJuNk.U}nH5Dl;Ds[]76">
+                    <field name="NUM">10</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="bs_pattern_line" id="y++q!vz,F_vwi_D6p2XX">
+                    <field name="DIR">X</field>
+                    <value name="COUNT">
+                      <shadow type="math_number" id="^R-+u,nCtv_8G!g#3ll7">
+                        <field name="NUM">3</field>
+                      </shadow>
+                    </value>
+                    <value name="GAP">
+                      <shadow type="math_number" id="%}+IC|Xjek@AU1VB[YN!">
+                        <field name="NUM">5</field>
+                      </shadow>
+                    </value>
+                    <statement name="A">
+                      <block type="sphere" id="*R,A|lK]rxdZ%[CAmJoK">
+                        <value name="RAD">
+                          <shadow type="math_number" id="Nj/buM[@ofUz5r6Y[z#?">
+                            <field name="NUM">1.8</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="MINUS5">
+          <block type="simplerotate" id="`u,#mkqFw_7Tq,NXAC{K">
+            <value name="XVAL">
+              <shadow type="math_number" id="Ho(6R-`8;_V|+=`@D?Gp">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="YVAL">
+              <shadow type="math_number" id="xCEw]}LZ(I,svy3mye5s">
+                <field name="NUM">-90</field>
+              </shadow>
+            </value>
+            <value name="ZVAL">
+              <shadow type="math_number" id="1;|3J!)*^?7-X[)cAH.i">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="translate" id="n|aeJOwgdgEipmxUzGNo">
+                <value name="XVAL">
+                  <shadow type="math_number" id="7mGB-bXp]X34Gho]QnUB">
+                    <field name="NUM">-4</field>
+                  </shadow>
+                </value>
+                <value name="YVAL">
+                  <shadow type="math_number" id="Egr(,Z?-1a*K?nWwpY|Q">
+                    <field name="NUM">-4</field>
+                  </shadow>
+                </value>
+                <value name="ZVAL">
+                  <shadow type="math_number" id="Jv;Cou1FfyiGS=%6gjCO">
+                    <field name="NUM">10</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="bs_pattern_grid" id="4hLA7*{#u]p2rmud2iWh">
+                    <value name="COLS">
+                      <shadow type="math_number" id="+AxgeP6kExp{lXC:uMk~">
+                        <field name="NUM">2</field>
+                      </shadow>
+                    </value>
+                    <value name="GAPX">
+                      <shadow type="math_number" id="nzqaZN=r_7WNTNCNDmS:">
+                        <field name="NUM">8</field>
+                      </shadow>
+                    </value>
+                    <value name="ROWS">
+                      <shadow type="math_number" id="`l[~4Bsh(Fgt2H]69}dk">
+                        <field name="NUM">2</field>
+                      </shadow>
+                    </value>
+                    <value name="GAPY">
+                      <shadow type="math_number" id=".W5Q!k_=*Pc0.h8lQ3aK">
+                        <field name="NUM">8</field>
+                      </shadow>
+                    </value>
+                    <statement name="A">
+                      <block type="sphere" id=",FmKKcxo97[J%d|ZmJNg">
+                        <value name="RAD">
+                          <shadow type="math_number" id="=d!`l!wRQV4)}05TrNsX">
+                            <field name="NUM">1.8</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>

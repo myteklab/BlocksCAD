@@ -97,7 +97,7 @@
   }
 
   function cast(g, o, d, skip) {
-    var h = g.tree, inv = [1 / d[0], 1 / d[1], 1 / d[2]], best = Infinity, todo = [0];
+    var h = g.tree, inv = [1 / d[0], 1 / d[1], 1 / d[2]], best = Infinity, hit = -1, todo = [0];
     while (todo.length) {
       var n = todo.pop();
       if (!hitsBox(h.box[n], o, inv, best)) continue;
@@ -105,10 +105,17 @@
       for (var i = h.start[n]; i < h.start[n] + h.count[n]; i++) {
         if (h.order[i] === skip) continue;
         var at = hitsTriangle(g.tri, h.order[i], o, d);
-        if (at > 0 && at < best) best = at;
+        if (at > 0 && at < best) { best = at; hit = h.order[i]; }
       }
     }
-    return best;
+    return { distance: best, triangle: hit };
+  }
+
+  function normal(T, t) {
+    var o = t * 9;
+    var ax = T[o + 3] - T[o], ay = T[o + 4] - T[o + 1], az = T[o + 5] - T[o + 2];
+    var bx = T[o + 6] - T[o], by = T[o + 7] - T[o + 1], bz = T[o + 8] - T[o + 2];
+    return [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
   }
 
   // Triangles joined by a shared corner, each group with its box and signed volume. A hollow's
@@ -179,10 +186,7 @@
     var out = { thinnest: Infinity, thin: [], thinArea: 0, sampled: 0, over: [], overArea: 0, area: 0 };
     var every = Math.max(1, Math.floor(g.count / 3000)), T = g.tri, floor = g.min[2];
     for (var t = 0; t < g.count; t++) {
-      var o = t * 9;
-      var ax = T[o + 3] - T[o], ay = T[o + 4] - T[o + 1], az = T[o + 5] - T[o + 2];
-      var bx = T[o + 6] - T[o], by = T[o + 7] - T[o + 1], bz = T[o + 8] - T[o + 2];
-      var n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx], len = Math.hypot(n[0], n[1], n[2]);
+      var o = t * 9, n = normal(T, t), len = Math.hypot(n[0], n[1], n[2]);
       if (len < 1e-9) continue;
       n = n.map(function (v) { return v / len; });
       var area = len / 2, mid = [0, 1, 2].map(function (k) { return (T[o + k] + T[o + 3 + k] + T[o + 6 + k]) / 3; });
@@ -192,8 +196,12 @@
         out.overArea += area;
       }
       if (t % every) continue;
-      var d = cast(g, mid.map(function (v, k) { return v - n[k] * 1e-3; }), n.map(function (v) { return -v || 1e-12; }), t) + 1e-3;
-      if (!isFinite(d)) continue;
+      var hit = cast(g, mid.map(function (v, k) { return v - n[k] * 1e-3; }), n.map(function (v) { return -v || 1e-12; }), t);
+      if (hit.triangle < 0) continue;
+      // A wall has a back that faces the other way. Beside a sharp corner the ray meets the next
+      // face after a hair, and that is a corner and not a wall.
+      var back = normal(T, hit.triangle), d = hit.distance + 1e-3;
+      if ((back[0] * n[0] + back[1] * n[1] + back[2] * n[2]) / Math.hypot(back[0], back[1], back[2]) > -0.7) continue;
       out.sampled += area;
       if (d < out.thinnest) out.thinnest = d;
       if (d < MIN_WALL) { out.thin.push(t); out.thinArea += area; }

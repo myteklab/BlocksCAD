@@ -1,0 +1,194 @@
+<xml xmlns="https://blockscad3d.com">
+  <version num="1.13.0"></version>
+  <color rgba="255,128,255"></color>
+  <block type="bs_textbox" id="w`*tWcd~G3a#M,CX{Ox}" x="20" y="20">
+    <field name="VAR">name</field>
+    <field name="TEXT">Ada</field>
+  </block>
+  <block type="bs_slider" id="fyXYc!09KaiefkHXBd98" x="20" y="80">
+    <field name="VAR">letters</field>
+    <field name="MIN">10</field>
+    <field name="MAX">30</field>
+    <field name="START">16</field>
+  </block>
+  <block type="bs_slider" id="@%7igIU2n3+-1Lss4J]5" x="20" y="140">
+    <field name="VAR">border</field>
+    <field name="MIN">2</field>
+    <field name="MAX">6</field>
+    <field name="START">3.5</field>
+  </block>
+  <block type="color" id="E%eb2a%,uWm*1I1,BHh=" x="20" y="200">
+    <value name="COLOR">
+      <shadow type="colour_picker" id="_8K+4qVW_~r`^udwfZ~=">
+        <field name="COLOUR">#3a86ff</field>
+      </shadow>
+    </value>
+    <statement name="A">
+      <block type="linearextrude" id="t^Jr8@}j8heP=99M}n^x">
+        <field name="CENTERDROPDOWN">false</field>
+        <value name="HEIGHT">
+          <shadow type="math_number" id="n8gp[+j05F*gy}^ao,6U">
+            <field name="NUM">2</field>
+          </shadow>
+        </value>
+        <value name="TWIST">
+          <shadow type="math_number" id="|]`{0RazF#9q*DOI3w7A">
+            <field name="NUM">0</field>
+          </shadow>
+        </value>
+        <value name="XSCALE">
+          <shadow type="math_number" id="If2Pzi6NM,*~h.C72qtH">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="YSCALE">
+          <shadow type="math_number" id="VTzEZ}o.stZnJ;7}`#fR">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <statement name="A">
+          <block type="difference" id="Pk=Bor=om?[G_KKQn:=v">
+            <statement name="A">
+              <block type="union" id="!={+-qhZ=32BfbUq8ILG">
+                <statement name="A">
+                  <block type="bs_offset" id="D%3}FqfmAWQ5/j;0%,E|">
+                    <field name="MODE">round</field>
+                    <value name="DIST">
+                      <block type="variables_get" id="+[q,C]r=rYb?ktAvm:KN">
+                        <field name="VAR">border</field>
+                      </block>
+                    </value>
+                    <statement name="A">
+                      <block type="bs_text" id="%=VeXXn7ssw1DM9Qpc3]">
+                        <field name="FONT">0</field>
+                        <field name="CENTERDROPDOWN">false</field>
+                        <field name="VALIGN">middle</field>
+                        <field name="SPACING">1</field>
+                        <value name="TEXT">
+                          <block type="variables_get" id="vWLBPJ@%33#uc/7{_uFr">
+                            <field name="VAR">name</field>
+                          </block>
+                        </value>
+                        <value name="SIZE">
+                          <block type="variables_get" id="Abu!WZDdK4n_f|p;}0qb">
+                            <field name="VAR">letters</field>
+                          </block>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+                <statement name="PLUS0">
+                  <block type="translate" id="r|gm`=PtcP@Z0]5E;/d)">
+                    <value name="XVAL">
+                      <shadow type="math_number" id="x=U|lwo0[UGEu75YRDFF">
+                        <field name="NUM">-5</field>
+                      </shadow>
+                    </value>
+                    <value name="YVAL">
+                      <shadow type="math_number" id="XW6W8!/CCC!O_eeJ968{">
+                        <field name="NUM">0</field>
+                      </shadow>
+                    </value>
+                    <value name="ZVAL">
+                      <shadow type="math_number" id="Qg*kcEZ=!4Mv1GM_6PR@">
+                        <field name="NUM">0</field>
+                      </shadow>
+                    </value>
+                    <statement name="A">
+                      <block type="circle" id="~ZM0^#.Sx8S{XdC2cX`E">
+                        <value name="RAD">
+                          <shadow type="math_number" id="l[N36=[2U9v-,q)BsSuc">
+                            <field name="NUM">5</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+            <statement name="MINUS0">
+              <block type="translate" id="jRiMy5)5N#NtbWGE6M#D">
+                <value name="XVAL">
+                  <shadow type="math_number" id="0J|ncF|GaQ|DT%uM+*hn">
+                    <field name="NUM">-6</field>
+                  </shadow>
+                </value>
+                <value name="YVAL">
+                  <shadow type="math_number" id="-aMab`FPK_7K)j}0|wb|">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <value name="ZVAL">
+                  <shadow type="math_number" id="`jSJgKuZS#dFXL~=~T7D">
+                    <field name="NUM">0</field>
+                  </shadow>
+                </value>
+                <statement name="A">
+                  <block type="circle" id="mW8!fS,q9lmYUP7U;o)P">
+                    <value name="RAD">
+                      <shadow type="math_number" id="y(Q?6LbcgkM1sV8v=Tn8">
+                        <field name="NUM">2.5</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+  <block type="color" id="p6L@ZL[jI]2SvuL0o*i." x="20" y="260">
+    <value name="COLOR">
+      <shadow type="colour_picker" id="YLpwU0+BfRsvjsE9lrbd">
+        <field name="COLOUR">#ffd166</field>
+      </shadow>
+    </value>
+    <statement name="A">
+      <block type="linearextrude" id="n!IW`~tnPX).+~p~VGM#">
+        <field name="CENTERDROPDOWN">false</field>
+        <value name="HEIGHT">
+          <shadow type="math_number" id="dj9!kxOj92kw5pR%L}[n">
+            <field name="NUM">4</field>
+          </shadow>
+        </value>
+        <value name="TWIST">
+          <shadow type="math_number" id="33[)wWpe3w0x;:s}bH}/">
+            <field name="NUM">0</field>
+          </shadow>
+        </value>
+        <value name="XSCALE">
+          <shadow type="math_number" id="VKg{O?:j1t_-l7_|(n5o">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="YSCALE">
+          <shadow type="math_number" id="ee[`nefrXYue2w#n9#nJ">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <statement name="A">
+          <block type="bs_text" id="nr1=H0Y@l2b68I5W!?-1">
+            <field name="FONT">0</field>
+            <field name="CENTERDROPDOWN">false</field>
+            <field name="VALIGN">middle</field>
+            <field name="SPACING">1</field>
+            <value name="TEXT">
+              <block type="variables_get" id="z8*j,c3g|IxWN~%`,]BY">
+                <field name="VAR">name</field>
+              </block>
+            </value>
+            <value name="SIZE">
+              <block type="variables_get" id="~S5I{cw(1yBBBgKv[K`h">
+                <field name="VAR">letters</field>
+              </block>
+            </value>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>

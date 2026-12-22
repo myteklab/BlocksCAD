@@ -1,0 +1,143 @@
+<xml xmlns="https://blockscad3d.com">
+  <version num="1.13.0"></version>
+  <color rgba="255,128,255"></color>
+  <block type="bs_slider" id="tcHfFNj^I3~?S2=d[/Mk" x="20" y="20">
+    <field name="VAR">size</field>
+    <field name="MIN">40</field>
+    <field name="MAX">100</field>
+    <field name="START">70</field>
+  </block>
+  <block type="color" id="K2~6I.)}Hv%XKi8IgG*0" x="20" y="80">
+    <value name="COLOR">
+      <shadow type="colour_picker" id="78s;0R@4u6Iwo6(j,?;:">
+        <field name="COLOUR">#e76f51</field>
+      </shadow>
+    </value>
+    <statement name="A">
+      <block type="union" id="@1;IG_E`.1R`xbk3R8Pv">
+        <statement name="A">
+          <block type="linearextrude" id="GZ9dex(Q(g,!4r@ik)?/">
+            <field name="CENTERDROPDOWN">false</field>
+            <value name="HEIGHT">
+              <shadow type="math_number" id="MJhhBBwA;!q9V0eUNLi0">
+                <field name="NUM">14</field>
+              </shadow>
+            </value>
+            <value name="TWIST">
+              <shadow type="math_number" id="m#LN5f`O2FZ0#d)e`z%`">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="XSCALE">
+              <shadow type="math_number" id="I)Th;6)mK*dI1ktExi+b">
+                <field name="NUM">1</field>
+              </shadow>
+            </value>
+            <value name="YSCALE">
+              <shadow type="math_number" id="88seZ_6|bsM3REI7:-KG">
+                <field name="NUM">1</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="difference" id="%?KGS-5OTGDD-hhs1fE[">
+                <statement name="A">
+                  <block type="bs_offset" id=":b@hj{|H(CN2s39f.dg*">
+                    <field name="MODE">round</field>
+                    <value name="DIST">
+                      <shadow type="math_number" id="{PGagSz%7Gl@i1zBw1gs">
+                        <field name="NUM">1.2</field>
+                      </shadow>
+                    </value>
+                    <statement name="A">
+                      <block type="bs_picture" id="+SY*U0J;0PZcH3k75zql">
+                        <mutation file="heart.svg" outline="{&quot;w&quot;:1000,&quot;c&quot;:[[79.9,-383.6,152.8,-322,218.8,-263.1,277.8,-206.5,329.9,-151.8,375,-98.5,413.2,-46.1,444.4,5.8,468.8,57.7,486.1,110.1,496.5,163.4,500,218.2,493.2,279.8,474.1,331.4,444.8,373.4,407.4,405.8,364,429,316.7,443.2,267.5,448.5,218.5,445.3,171.9,433.8,129.6,414.1,93.9,386.6,66.7,351.5,55.6,334.5,44.4,320.6,33.3,309.8,22.2,302.1,11.1,297.5,0,295.9,-11.1,297.5,-22.2,302.1,-33.3,309.8,-44.4,320.6,-55.6,334.5,-66.7,351.5,-93.9,386.6,-129.6,414.1,-171.9,433.8,-218.5,445.3,-267.5,448.5,-316.7,443.2,-364,429,-407.4,405.8,-444.8,373.4,-474.1,331.4,-493.2,279.8,-500,218.2,-496.5,163.4,-486.1,110.1,-468.7,57.7,-444.4,5.8,-413.2,-46.1,-375,-98.5,-329.9,-151.8,-277.8,-206.5,-218.7,-263.1,-152.8,-322,-79.9,-383.6,0,-448.5]]}"></mutation>
+                        <field name="PICK">heart.svg</field>
+                        <value name="WIDTH">
+                          <block type="variables_get" id="{ieje*Lb^eBNTvZ(7%=S">
+                            <field name="VAR">size</field>
+                          </block>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+                <statement name="MINUS0">
+                  <block type="bs_picture" id="lif|G{_MsVF*/Ad;{5M]">
+                    <mutation file="heart.svg" outline="{&quot;w&quot;:1000,&quot;c&quot;:[[79.9,-383.6,152.8,-322,218.8,-263.1,277.8,-206.5,329.9,-151.8,375,-98.5,413.2,-46.1,444.4,5.8,468.8,57.7,486.1,110.1,496.5,163.4,500,218.2,493.2,279.8,474.1,331.4,444.8,373.4,407.4,405.8,364,429,316.7,443.2,267.5,448.5,218.5,445.3,171.9,433.8,129.6,414.1,93.9,386.6,66.7,351.5,55.6,334.5,44.4,320.6,33.3,309.8,22.2,302.1,11.1,297.5,0,295.9,-11.1,297.5,-22.2,302.1,-33.3,309.8,-44.4,320.6,-55.6,334.5,-66.7,351.5,-93.9,386.6,-129.6,414.1,-171.9,433.8,-218.5,445.3,-267.5,448.5,-316.7,443.2,-364,429,-407.4,405.8,-444.8,373.4,-474.1,331.4,-493.2,279.8,-500,218.2,-496.5,163.4,-486.1,110.1,-468.7,57.7,-444.4,5.8,-413.2,-46.1,-375,-98.5,-329.9,-151.8,-277.8,-206.5,-218.7,-263.1,-152.8,-322,-79.9,-383.6,0,-448.5]]}"></mutation>
+                    <field name="PICK">heart.svg</field>
+                    <value name="WIDTH">
+                      <block type="variables_get" id="HOnaDX|MAvvn,]bz)Ovv">
+                        <field name="VAR">size</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+        <statement name="PLUS0">
+          <block type="linearextrude" id="l3Z;.5m=;f,+hp#|3C1p">
+            <field name="CENTERDROPDOWN">false</field>
+            <value name="HEIGHT">
+              <shadow type="math_number" id="GDN?tE,op{:2Q=+,RG{!">
+                <field name="NUM">2.5</field>
+              </shadow>
+            </value>
+            <value name="TWIST">
+              <shadow type="math_number" id="v9oD0b66vj#At}_jeEir">
+                <field name="NUM">0</field>
+              </shadow>
+            </value>
+            <value name="XSCALE">
+              <shadow type="math_number" id="7W4SGrKAYwVb,Fr}LST2">
+                <field name="NUM">1</field>
+              </shadow>
+            </value>
+            <value name="YSCALE">
+              <shadow type="math_number" id="M9ytZo#3@FK4]n-),muo">
+                <field name="NUM">1</field>
+              </shadow>
+            </value>
+            <statement name="A">
+              <block type="difference" id="]OvC][PDc.bITY``o=aX">
+                <statement name="A">
+                  <block type="bs_offset" id=",BqY|L,H}p!fN)d%!jj=">
+                    <field name="MODE">round</field>
+                    <value name="DIST">
+                      <shadow type="math_number" id="O2{6Q5=/c9dTky+Ay`Q.">
+                        <field name="NUM">5</field>
+                      </shadow>
+                    </value>
+                    <statement name="A">
+                      <block type="bs_picture" id="C=;g4+Ceu1s0df.zku_V">
+                        <mutation file="heart.svg" outline="{&quot;w&quot;:1000,&quot;c&quot;:[[79.9,-383.6,152.8,-322,218.8,-263.1,277.8,-206.5,329.9,-151.8,375,-98.5,413.2,-46.1,444.4,5.8,468.8,57.7,486.1,110.1,496.5,163.4,500,218.2,493.2,279.8,474.1,331.4,444.8,373.4,407.4,405.8,364,429,316.7,443.2,267.5,448.5,218.5,445.3,171.9,433.8,129.6,414.1,93.9,386.6,66.7,351.5,55.6,334.5,44.4,320.6,33.3,309.8,22.2,302.1,11.1,297.5,0,295.9,-11.1,297.5,-22.2,302.1,-33.3,309.8,-44.4,320.6,-55.6,334.5,-66.7,351.5,-93.9,386.6,-129.6,414.1,-171.9,433.8,-218.5,445.3,-267.5,448.5,-316.7,443.2,-364,429,-407.4,405.8,-444.8,373.4,-474.1,331.4,-493.2,279.8,-500,218.2,-496.5,163.4,-486.1,110.1,-468.7,57.7,-444.4,5.8,-413.2,-46.1,-375,-98.5,-329.9,-151.8,-277.8,-206.5,-218.7,-263.1,-152.8,-322,-79.9,-383.6,0,-448.5]]}"></mutation>
+                        <field name="PICK">heart.svg</field>
+                        <value name="WIDTH">
+                          <block type="variables_get" id="HUt}HU4gGaRfINXwOg2F">
+                            <field name="VAR">size</field>
+                          </block>
+                        </value>
+                      </block>
+                    </statement>
+                  </block>
+                </statement>
+                <statement name="MINUS0">
+                  <block type="bs_picture" id="1%mIUBFhNWG]eeum6qSz">
+                    <mutation file="heart.svg" outline="{&quot;w&quot;:1000,&quot;c&quot;:[[79.9,-383.6,152.8,-322,218.8,-263.1,277.8,-206.5,329.9,-151.8,375,-98.5,413.2,-46.1,444.4,5.8,468.8,57.7,486.1,110.1,496.5,163.4,500,218.2,493.2,279.8,474.1,331.4,444.8,373.4,407.4,405.8,364,429,316.7,443.2,267.5,448.5,218.5,445.3,171.9,433.8,129.6,414.1,93.9,386.6,66.7,351.5,55.6,334.5,44.4,320.6,33.3,309.8,22.2,302.1,11.1,297.5,0,295.9,-11.1,297.5,-22.2,302.1,-33.3,309.8,-44.4,320.6,-55.6,334.5,-66.7,351.5,-93.9,386.6,-129.6,414.1,-171.9,433.8,-218.5,445.3,-267.5,448.5,-316.7,443.2,-364,429,-407.4,405.8,-444.8,373.4,-474.1,331.4,-493.2,279.8,-500,218.2,-496.5,163.4,-486.1,110.1,-468.7,57.7,-444.4,5.8,-413.2,-46.1,-375,-98.5,-329.9,-151.8,-277.8,-206.5,-218.7,-263.1,-152.8,-322,-79.9,-383.6,0,-448.5]]}"></mutation>
+                    <field name="PICK">heart.svg</field>
+                    <value name="WIDTH">
+                      <block type="variables_get" id="*k(0]E=0t@PbUMQMhKiy">
+                        <field name="VAR">size</field>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>
