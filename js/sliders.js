@@ -7,7 +7,8 @@
 
   function numberText(text) {
     var n = parseFloat(String(text).replace(/,/g, ''));
-    return isFinite(n) ? String(n) : null;
+    if (!isFinite(n)) return null;
+    return /^-?\d+\.\d{1,4}$/.test(String(text)) ? String(text) : String(n);
   }
 
   var named = {
@@ -55,8 +56,10 @@
     if (b.type === 'bs_textbox') return { text: b.getFieldValue('TEXT') };
     var a = Number(b.getFieldValue('MIN')), z = Number(b.getFieldValue('MAX')), v = Number(b.getFieldValue('START'));
     var min = Math.min(a, z), max = Math.max(a, z);
-    var places = Math.min(4, Math.max(decimals(a), decimals(z), decimals(v)));
-    return { min: min, max: max, value: Math.max(min, Math.min(max, v)), step: Number(Math.pow(10, -places).toFixed(places)) };
+    // From the text, where 4.0 keeps its place. Going by the number, a slider at 3.5 turned into
+    // one that moves by 1 as soon as it passed 4.
+    var places = Math.min(4, Math.max.apply(null, ['MIN', 'MAX', 'START'].map(function (f) { return decimals(b.getFieldValue(f)); })));
+    return { min: min, max: max, places: places, value: Math.max(min, Math.min(max, v)), step: Number(Math.pow(10, -places).toFixed(places)) };
   }
 
   function controls(ws) {
@@ -123,7 +126,7 @@
       input.addEventListener('input', function () {
         Blockscad.AutoRender.live(true);
         value.textContent = input.value;
-        change(b, 'START', input.value);
+        change(b, 'START', Number(input.value).toFixed(r.places));
       });
       input.addEventListener('change', function () {
         holding = null;

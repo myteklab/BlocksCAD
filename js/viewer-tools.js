@@ -17,9 +17,10 @@
     Object.keys(host).forEach(function (k) { Blockscad.host[k] = host[k]; });
     if (document.getElementById('bs-big-blocks')) Blockscad.setBigBlocks(wantsBig(), false);
     if (Blockscad.host.savesToFiles) {
-      ['SAVE_BLOCKS_LOCAL', 'SAVE_SCAD_LOCAL'].forEach(function (key) {
-        $('#file-menu a').filter(function () { return $(this).text().trim() === Blockscad.Msg[key]; })
-          .text(Blockscad.Msg[key].replace('to your Computer', 'to My Files'));
+      // In Msg as well as on the page: upstream fills the menu a second time as it starts.
+      [['SAVE_BLOCKS_LOCAL', '#saveLocal'], ['SAVE_SCAD_LOCAL', '#saveOpenscad']].forEach(function (item) {
+        Blockscad.Msg[item[0]] = Blockscad.Msg[item[0]].replace('to your Computer', 'to My Files');
+        $('#file-menu ' + item[1]).text(Blockscad.Msg[item[0]]);
       });
     }
     window.dispatchEvent(new Event('bs-host'));
@@ -31,6 +32,19 @@
   Blockscad.Viewer.prototype.setCsg = function (shape, big) {
     return setCsg.call(this, Blockscad.Processor.convertToSolid(shape), big);
   };
+
+  // Upstream says "1 blocks are missing fields".
+  Blockscad.Msg.PARSING_ERROR_MISSING_FIELDS = 'Blocks with an empty spot: %1';
+
+  // Blockly takes Ctrl+Z from anywhere but a text field and leaves the browser's own undo to run
+  // too. That one goes back to the last field typed in, so undoing a slider also changed the
+  // words in the search box.
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key || '')) return;
+    if (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button)$/.test(t.type))) return;
+    e.preventDefault();
+  }, true);
 
   function viewer() {
     return Blockscad.gProcessor && Blockscad.gProcessor.viewer;

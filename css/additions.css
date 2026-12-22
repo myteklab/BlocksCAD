@@ -22,7 +22,7 @@
 #renderPane > .btn { position: static; flex: none; margin: 0; }
 #renderPane #render-ongoing { position: static; flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 14px; }
 #renderPane #stl_buttons { flex: none; margin-left: auto; white-space: nowrap; }
-#renderPane #render-type { width: 100px; }
+#renderPane #render-type { width: 130px; }
 
 #bs-auto-box { flex: none; min-width: 66px; }
 #bs-auto {
@@ -56,6 +56,7 @@
 #bs-dock > * { flex: none; pointer-events: auto; }
 #bs-dock > :empty { display: none; }
 #bs-dock #error-message { order: 1; position: static; max-height: 90px; padding: 6px 10px; border-radius: 6px; transform: none; }
+#bs-dock #error-message > br:first-child { display: none; }
 #bs-note { order: 2; align-self: flex-start; padding: 4px 10px; font-size: 14px; color: #ffd54a; background: rgba(20, 20, 35, 0.9); border-radius: 6px; }
 #bs-dock #bs-views { order: 5; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
 #bs-views .bs-btn { padding: 4px 7px; pointer-events: auto; }

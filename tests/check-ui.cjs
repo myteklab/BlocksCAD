@@ -113,6 +113,41 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       input.dispatchEvent(new w.Event('change'));
       await wide(20);
     },
+    async 'a slider with a decimal keeps its step across whole numbers'() {
+      const before = w.Blockly.Xml.workspaceToDom(S.workspace);
+      h.loadBlocks(w, block('bs_slider', field('VAR', 'wide') + field('MIN', 2) + field('MAX', 6) + field('START', 3.5)) + block('cube', field('CENTERDROPDOWN', false) + variable('XVAL', 'wide') + num('YVAL', 5) + num('ZVAL', 5)));
+      await wide(3.5);
+      const input = d.querySelector('#bs-sliders input');
+      for (const v of ['3.6', '4', '4.1', '3', '2']) {
+        input.value = v;
+        input.dispatchEvent(new w.Event('input'));
+        await sleep(40);
+        assert.ok(input.isConnected, 'the control was replaced at ' + v);
+        assert.equal(input.step, '0.1');
+      }
+      input.dispatchEvent(new w.Event('change'));
+      await wide(2);
+      const xml = w.Blockly.Xml.domToText(w.Blockly.Xml.workspaceToDom(S.workspace));
+      S.workspace.clear();
+      w.Blockly.Xml.domToWorkspace(w.Blockly.Xml.textToDom(xml), S.workspace);
+      await wide(2);
+      assert.equal(d.querySelector('#bs-sliders input').step, '0.1');
+      assert.match(S.codeForOutput(), /wide=2; \/\/ \[2:0\.1:6\]/);
+      S.workspace.clear();
+      w.Blockly.Xml.domToWorkspace(before, S.workspace);
+      await wide(20);
+    },
+    'the browser keeps its own undo to text fields'() {
+      const stopped = (el) => { const e = new w.KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; };
+      assert.equal(stopped(d.querySelector('#bs-search input')), false);
+      assert.equal(stopped(d.body), true);
+      assert.equal(stopped(d.querySelector('#bs-sliders input')), true);
+    },
+    'saving says where it goes'() {
+      S.setHost({ savesToFiles: true });
+      assert.equal(d.getElementById('saveLocal').textContent, 'Save Blocks to My Files');
+      assert.match(S.Msg.SAVE_SCAD_LOCAL, /to My Files$/);
+    },
     async 'an empty text box waits, and typing in it never deletes a block'() {
       const before = w.Blockly.Xml.workspaceToDom(S.workspace);
       h.loadBlocks(w, block('bs_textbox', field('VAR', 'who') + field('TEXT', 'Bo')) + block('bs_3dtext', field('CENTERDROPDOWN', 'false') + variable('TEXT', 'who') + num('SIZE', 10) + num('THICKNESS', 2)));

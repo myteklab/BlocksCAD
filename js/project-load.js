@@ -2,6 +2,14 @@
 // preview.html, which loads and renders its project itself.
 
 (function () {
+  // Upstream asked an outside service which country each new visitor is in, only to show a notice
+  // about its Turkish site. That sent every student's address out, and the request now fails.
+  // It skips the question when it already has an answer.
+  var readCookie = window.readCookie;
+  window.readCookie = function (name) {
+    return name === 'ipgeo' ? 'not asked' : readCookie.apply(this, arguments);
+  };
+
   // Upstream backs the workspace up to localStorage when the page unloads and restores it on the
   // next start, with Blockly events on. Inside a frame the project always arrives from the page
   // around it, so that restore only ever loaded the previous session's blocks for a moment,

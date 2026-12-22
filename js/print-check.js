@@ -330,7 +330,7 @@
     var block = best >= 0 && window.BlockPick && BlockPick.blockForTag(best);
     if (block) BlockPick.show(block);
     marks = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-      color: 0xff3b30, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false
+      color: 0xe0001b, side: THREE.DoubleSide, transparent: true, opacity: 1, depthTest: false, depthWrite: false
     }));
     marks.position.copy(v.mesh.position);
     marks.quaternion.copy(v.mesh.quaternion);
