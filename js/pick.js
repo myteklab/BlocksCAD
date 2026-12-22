@@ -2,7 +2,7 @@
 // the part it made.
 //
 // While Render builds the code, every shape-making block is wrapped in bs_tag(n=K), where K
-// indexes Pick.table, a list of block ids for this render. The worker stamps K on each face that
+// indexes a list of block ids for this render (Blockscad.renderTables.blocks). The worker stamps K on each face that
 // shape produced (js/extra-modules.js), so after a difference the walls of a hole belong to the
 // cylinder that cut it. The Code tab and the OpenSCAD export never see bs_tag.
 
@@ -15,13 +15,18 @@
     'triangle_sss_3d', 'triangle_ssa_3d', 'triangle_asa_3d',
     'bs_text', 'bs_3dtext', 'stl_import', 'z_equals_plotter',
     'linearextrude', 'rotateextrude', 'rotateextrudetwist', 'hull',
-    'bs_regular_polygon', 'bs_star', 'bs_offset', 'bs_round_edges', 'bs_shell', 'bs_projection'
+    'bs_regular_polygon', 'bs_star', 'bs_offset', 'bs_round_edges', 'bs_shell', 'bs_projection',
+    'bs_polygon_points', 'bs_picture'
   ];
   var HIGHLIGHT = new THREE.Color(1, 0.62, 0.1);
   var DIM = 0.5;
 
-  var Pick = { table: [] };
+  var Pick = {};
   window.BlockPick = Pick;
+
+  function table() {
+    return Blockscad.shownTables.blocks;
+  }
 
   SHAPE_BLOCKS.forEach(function (type) {
     var gen = Blockly.OpenSCAD[type];
@@ -29,17 +34,9 @@
     Blockly.OpenSCAD[type] = function (block) {
       var code = gen.apply(this, arguments);
       if (!Blockscad.renderingNow || typeof code !== 'string' || !code.trim()) return code;
-      Pick.table.push(block.id);
-      return 'bs_tag(n=' + (Pick.table.length - 1) + '){\n' + code + '\n}';
+      return 'bs_tag(n=' + (Blockscad.renderTables.blocks.push(block.id) - 1) + '){\n' + code + '\n}';
     };
   });
-
-  // extra-blocks.js sets Blockscad.renderingNow around the same call.
-  var doRender = Blockscad.doRender;
-  Blockscad.doRender = function () {
-    Pick.table = [];
-    return doRender.apply(this, arguments);
-  };
 
   function viewer() {
     return Blockscad.gProcessor && Blockscad.gProcessor.viewer;
@@ -64,7 +61,7 @@
   }
 
   function blockForTag(tag) {
-    var id = Pick.table[tag];
+    var id = table()[tag];
     var block = id && Blockscad.workspace.getBlockById(id);
     if (!block) return null;
     // A block hidden inside a collapsed block can't be shown, so select the collapsed one.
@@ -91,8 +88,84 @@
     var ids = {};
     block.getDescendants().forEach(function (b) { ids[b.id] = 1; });
     var tags = {};
-    Pick.table.forEach(function (id, i) { if (ids[id]) tags[i] = 1; });
+    table().forEach(function (id, i) { if (ids[id]) tags[i] = 1; });
     return tags;
+  }
+
+  // ---- 2D models ----
+  // The viewer shows a flat shape as a sheet 0.1 mm thick whose faces run across several blocks,
+  // so faces can't be tagged. The render sends the outline each block made instead.
+
+  function flatParts() {
+    var obj = Blockscad.gProcessor.currentObject;
+    return obj instanceof CAG && obj.blockParts && obj.blockParts.length ? obj.blockParts : null;
+  }
+
+  function insideOutlines(x, y, outlines) {
+    var inside = false;
+    outlines.forEach(function (o) {
+      for (var i = 0, j = o.length - 1; i < o.length; j = i++) {
+        if ((o[i][1] > y) !== (o[j][1] > y) && x < (o[j][0] - o[i][0]) * (y - o[i][1]) / (o[j][1] - o[i][1]) + o[i][0]) inside = !inside;
+      }
+    });
+    return inside;
+  }
+
+  function distanceToOutlines(x, y, outlines) {
+    var best = Infinity;
+    outlines.forEach(function (o) {
+      for (var i = 0, j = o.length - 1; i < o.length; j = i++) {
+        var dx = o[i][0] - o[j][0], dy = o[i][1] - o[j][1];
+        var t = Math.max(0, Math.min(1, ((x - o[j][0]) * dx + (y - o[j][1]) * dy) / (dx * dx + dy * dy || 1)));
+        best = Math.min(best, Math.hypot(o[j][0] + t * dx - x, o[j][1] + t * dy - y));
+      }
+    });
+    return best;
+  }
+
+  // The part under a point. Where two overlap, the later one wins, the way paint does. The edge
+  // of a hole belongs to whatever cut it.
+  function tagOnFlat(point) {
+    var parts = flatParts(), tag = -1, nearest = 0.05;
+    parts.forEach(function (p) {
+      if (!p.cut && insideOutlines(point.x, point.y, p.outlines)) tag = p.n;
+    });
+    if (tag >= 0 && Math.abs(point.z - 0.05) > 0.049) return tag;
+    parts.forEach(function (p) {
+      var d = distanceToOutlines(point.x, point.y, p.outlines);
+      if (d < nearest) { nearest = d; tag = p.n; }
+    });
+    return tag;
+  }
+
+  function flatOverlay(tags) {
+    var g = new THREE.Geometry();
+    flatParts().forEach(function (p) {
+      if (!tags[p.n]) return;
+      var shapes = [];
+      // Outlines may come in any order, holes included. An outline inside an odd number of the
+      // others is a hole in the smallest one around it.
+      var info = p.outlines.map(function (o) {
+        var area = 0;
+        o.forEach(function (a, i) { var b = o[(i + 1) % o.length]; area += a[0] * b[1] - b[0] * a[1]; });
+        return { o: o, area: Math.abs(area), depth: 0 };
+      }).sort(function (a, b) { return b.area - a.area; });
+      info.forEach(function (a, i) {
+        for (var k = 0; k < i; k++) if (insideOutlines(a.o[0][0], a.o[0][1], [info[k].o])) { a.depth++; a.around = info[k]; }
+        var pts = a.o.map(function (q) { return new THREE.Vector2(q[0], q[1]); });
+        if (a.depth % 2) a.around.shape.holes.push(new THREE.Path(pts));
+        else shapes.push(a.shape = new THREE.Shape(pts));
+        if (a.depth % 2) a.shape = a.around.shape;
+      });
+      shapes.forEach(function (shape) {
+        [0.12, -0.02].forEach(function (z) {
+          var sheet = new THREE.ShapeGeometry(shape);
+          sheet.translate(0, 0, z);
+          g.merge(sheet);
+        });
+      });
+    });
+    return g;
   }
 
   // Face colors go through the lights, so a lit part on a wall facing away (the inside of a
@@ -105,10 +178,7 @@
     v._pickOverlay = null;
   }
 
-  function addOverlay(v, faceList) {
-    var g = new THREE.Geometry();
-    g.vertices = v.mesh.geometry.vertices;
-    g.faces = faceList;
+  function addOverlay(v, g) {
     var o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
       color: HIGHLIGHT, transparent: true, opacity: 0.55, side: THREE.DoubleSide,
       depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
@@ -125,9 +195,14 @@
     if (!v) return;
     clearOverlay(v);
     if (!v.mesh) return;
+    var tags = selected ? tagsUnder(selected) : null;
+    if (flatParts()) {
+      if (tags && flatParts().some(function (p) { return tags[p.n]; })) addOverlay(v, flatOverlay(tags));
+      if (v.onDraw) v.onDraw();
+      return;
+    }
     var map = facesOf(v.mesh);
     if (!map) return;
-    var tags = selected ? tagsUnder(selected) : null;
     var faces = v.mesh.geometry.faces;
     var lit = [];
     if (tags) for (var k = 0; k < faces.length; k++) if (tags[map.tags[k]]) lit.push(faces[k].clone());
@@ -138,7 +213,12 @@
       else c.multiplyScalar(DIM);
     }
     v.mesh.geometry.colorsNeedUpdate = true;
-    if (lit.length) addOverlay(v, lit);
+    if (lit.length) {
+      var g = new THREE.Geometry();
+      g.vertices = v.mesh.geometry.vertices;
+      g.faces = lit;
+      addOverlay(v, g);
+    }
     if (v.onDraw) v.onDraw();
   }
 
@@ -149,8 +229,9 @@
   function pickAt(clientX, clientY) {
     var v = viewer();
     if (!v || !v.mesh || !v.camera) return;
-    var map = facesOf(v.mesh);
-    if (!map) return;
+    var flat = flatParts();
+    var map = flat ? null : facesOf(v.mesh);
+    if (!flat && !map) return;
     var rect = v.renderer.domElement.getBoundingClientRect();
     var ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     // The orbit controls ease the camera between frames, so use where it is now, not where the
@@ -165,11 +246,9 @@
       paint(null);
       return;
     }
-    var block = blockForTag(map.tags[hit.faceIndex]);
+    var block = blockForTag(flat ? tagOnFlat(v.mesh.worldToLocal(hit.point.clone())) : map.tags[hit.faceIndex]);
     if (!block) return;
-    block.select();
-    scrollIntoView(block);
-    paint(block);
+    Pick.show(block);
   }
 
   // A click is a press and release that barely moved. Anything longer is the camera being turned.
@@ -192,6 +271,13 @@
     canvas.title = 'Click a part to find its block. Shift + drag moves the view.';
     return true;
   }
+
+  Pick.blockForTag = blockForTag;
+  Pick.show = function (block) {
+    block.select();
+    scrollIntoView(block);
+    paint(block);
+  };
 
   window.addEventListener('load', function () {
     document.body.addEventListener('renderDone', function () {

@@ -16,7 +16,7 @@
     'dist/csg_compressed-ea5407529e.js',
     'dist/formats_compressed-5279859f68.js',
     'js/fast-booleans.js?v=1',
-    'js/extra-modules.js?v=3'
+    'js/extra-modules.js?v=4'
   ];
   var MANIFOLD = 'vendor/manifold/manifold.js';
 
@@ -33,6 +33,7 @@
       function finish(note) {
         if (done) return;
         done = true;
+        ExtraModules.watchFlatParts();
         self.postMessage({ cmd: 'engine', fast: FastBooleans.active(), note: note || '' });
         resolve();
       }
@@ -53,6 +54,9 @@
     });
 
     function render(msg) {
+      var arrived = Date.now();
+      ExtraModules.pictures = msg.pictures || [];
+      ExtraModules.startMeasuring();
       Blockscad.resolution = msg.resolution;
       Blockscad.csg_filename = msg.csg_filename;
       Blockscad.csg_commands = msg.csg_commands;
@@ -78,10 +82,11 @@
       FastBooleans.stats.fallback = 0;
       FastBooleans.stats.lastError = '';
       try {
-        var parts = new Function(js)();
-        if (typeof parts[0] !== 'object' || !(parts[0] instanceof CSG || parts[0] instanceof CAG)) throw new Error('Nothing to Render!');
-        var solid = parts.length === 1 ? parts[0] : parts[0].union(parts.slice(1));
+        var made = new Function(js)();
+        if (typeof made[0] !== 'object' || !(made[0] instanceof CSG || made[0] instanceof CAG)) throw new Error('Nothing to Render!');
+        var solid = made.length === 1 ? made[0] : made[0].union(made.slice(1));
         var blockTags = null;
+        var parts = solid instanceof CAG ? ExtraModules.flatParts(solid) : null;
         if (solid instanceof CSG) {
           // toCompactBinary lists each "shared" object once, in the order the faces first use
           // it. Walk the faces the same way so blockTags[i] belongs to shared[i].
@@ -100,7 +105,10 @@
           id: msg.id,
           result: solid.toCompactBinary(),
           blockTags: blockTags,
+          parts: parts,
+          measured: ExtraModules.measured(),
           ms: Date.now() - started,
+          total: Date.now() - arrived,
           fast: FastBooleans.stats.fast,
           fallback: FastBooleans.stats.fallback,
           fallbackWhy: FastBooleans.stats.lastError
@@ -112,6 +120,11 @@
 
     self.addEventListener('message', function (e) {
       if (e.data && e.data.cmd === 'render') ready.then(function () { render(e.data); });
+      if (e.data && e.data.cmd === 'picture') ready.then(function () {
+        var answer = { cmd: 'picture', id: e.data.id };
+        try { answer.outline = ExtraModules.flattenPicture(e.data.layers); } catch (err) { answer.err = String(err && err.message || err); }
+        self.postMessage(answer);
+      });
     });
   }
 
@@ -128,10 +141,16 @@
       '(' + workerMain.toString() + ')();\n';
     var url = Blockscad.textToBlobUrl(source);
     var worker = new Worker(url);
-    var state = { worker: worker, onMessage: null };
+    var state = { worker: worker, onMessage: null, pictures: {} };
     worker.onmessage = function (e) {
       if (e.data && e.data.cmd === 'engine') {
         Blockscad.renderEngine = e.data;
+        return;
+      }
+      if (e.data && e.data.cmd === 'picture') {
+        var answer = state.pictures[e.data.id];
+        delete state.pictures[e.data.id];
+        if (answer) answer(e.data);
         return;
       }
       if (state.onMessage) state.onMessage(e);
@@ -151,6 +170,7 @@
     if (!warm) warm = startWorker();
     var state = warm;
     var id = nextId++;
+    var tables = Blockscad.renderTables;
 
     state.onMessage = function (e) {
       var d = e.data;
@@ -165,10 +185,14 @@
           }
         } else if (d.result['class'] === 'CAG') {
           obj = CAG.fromCompactBinary(d.result);
+          obj.blockParts = d.parts || [];
         } else {
           return fail(callback, 'cannot parse final result');
         }
-        Blockscad.lastRenderStats = { ms: d.ms, fast: d.fast, fallback: d.fallback, fallbackWhy: d.fallbackWhy };
+        Blockscad.shownTables = tables;
+        Blockscad.measured = {};
+        Object.keys(d.measured || {}).forEach(function (n) { Blockscad.measured[tables.measure[n]] = d.measured[n]; });
+        Blockscad.lastRenderStats = { ms: d.ms, total: d.total, arrived: Date.now(), fast: d.fast, fallback: d.fallback, fallbackWhy: d.fallbackWhy };
         callback('finalMesh', obj);
       } else if (d.cmd === 'error') {
         fail(callback, d.err);
@@ -183,7 +207,7 @@
     state.onError = function (e) {
       // A crash inside the worker leaves it in an unknown state, so the next render starts fresh.
       if (warm === state) warm = null;
-      try { state.worker.terminate(); } catch (err) {}
+      try { stop(state); } catch (err) {}
       fail(callback, 'Error in line ' + e.lineno + ': ' + e.message);
     };
 
@@ -201,17 +225,37 @@
       fontkeys: keys,
       fontdata: data,
       csg_filename: Blockscad.csg_filename,
-      csg_commands: Blockscad.csg_commands
+      csg_commands: Blockscad.csg_commands,
+      pictures: tables.pictures
     });
 
-    // The viewer calls terminate() on this to stop a render.
+    // The viewer calls terminate() on this to stop a render. The next worker starts loading right
+    // away, so with auto-render on it is ready by the time the student stops typing.
     return {
       terminate: function () {
         if (warm === state) warm = null;
         state.onMessage = null;
-        state.worker.terminate();
+        stop(state);
+        if (!warm) warm = startWorker();
       }
     };
+  };
+
+  function stop(state) {
+    state.worker.terminate();
+    // A picture being read when the render was stopped starts again on the next worker.
+    Object.keys(state.pictures).forEach(function (id) { state.pictures[id]({ stopped: true }); });
+  }
+
+  // layers -> { w, c } or null when nothing in the picture is filled. See flattenPicture.
+  Blockscad.flattenPicture = function (layers, callback, again) {
+    if (!warm) warm = startWorker();
+    var id = nextId++;
+    warm.pictures[id] = function (answer) {
+      if (answer.stopped && !again) return Blockscad.flattenPicture(layers, callback, true);
+      callback(answer.err || (answer.stopped ? 'The picture could not be read. Try again.' : null), answer.outline);
+    };
+    warm.worker.postMessage({ cmd: 'picture', id: id, layers: layers });
   };
 
   // Start loading the worker and Manifold while the student is still placing blocks.

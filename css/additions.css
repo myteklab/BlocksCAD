@@ -1,0 +1,174 @@
+/* Styles for the parts added in js/. The rest of the page is styled in index.html. */
+
+.bs-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #eee;
+  background: rgba(20, 20, 35, 0.9);
+  border: 1px solid #6c5ce7;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bs-btn:hover { background: #4b3fb0; color: #fff; }
+.bs-btn:focus-visible { outline: 2px solid #ffd54a; outline-offset: 1px; }
+.bs-btn[disabled] { opacity: 0.5; cursor: default; }
+
+/* ---- next to Render ---- */
+
+#bs-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0 4px 0 12px;
+  font-size: 14px;
+  font-weight: normal;
+  color: #ddd;
+  cursor: pointer;
+  vertical-align: middle;
+}
+#bs-auto input { width: 18px; height: 18px; margin: 0; accent-color: #6c5ce7; }
+#bs-render-time { font-size: 14px; color: #9c9; margin-left: 6px; vertical-align: middle; }
+
+/* ---- on the 3D view ---- */
+
+#bs-views {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 590;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+#bs-views .bs-btn { pointer-events: auto; }
+
+#bs-sliders {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 595;
+  width: 210px;
+  max-width: 55%;
+  max-height: calc(100% - 60px);
+  overflow-y: auto;
+  padding: 6px 10px;
+  font-size: 14px;
+  color: #eee;
+  background: rgba(20, 20, 35, 0.9);
+  border-radius: 6px;
+}
+#bs-sliders label { display: block; margin: 0 0 6px; font-weight: normal; }
+#bs-sliders .bs-value { float: right; color: #9c9; }
+#bs-sliders input[type="range"] { width: 100%; height: 24px; margin: 0; accent-color: #6c5ce7; cursor: pointer; }
+#bs-sliders input[type="text"] {
+  width: 100%;
+  height: 32px;
+  padding: 2px 6px;
+  font-size: 14px;
+  color: #fff;
+  background: #2a2a3a;
+  border: 1px solid #666;
+  border-radius: 4px;
+}
+
+#bs-tell {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  z-index: 700;
+  max-width: 90%;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: #fff;
+  background: #2a2a3a;
+  border: 1px solid #6c5ce7;
+  border-radius: 6px;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s;
+}
+#bs-tell.on { opacity: 1; visibility: visible; }
+
+/* ---- print check ---- */
+
+#bs-print {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 48px;
+  z-index: 610;
+  max-height: calc(100% - 60px);
+  overflow-y: auto;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #eee;
+  background: rgba(20, 20, 35, 0.97);
+  border: 1px solid #6c5ce7;
+  border-radius: 6px;
+}
+#bs-print h4 { margin: 0 40px 8px 0; font-size: 16px; color: #fff; }
+#bs-print .bs-close { position: absolute; top: 6px; right: 6px; }
+#bs-print .bs-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px solid #444; }
+#bs-print .bs-row > div { flex: 1; }
+#bs-print .bs-row b { display: block; }
+#bs-print .bs-mark { flex: none; min-width: 48px; padding: 2px 0; font-weight: bold; text-align: center; border-radius: 4px; color: #111; }
+#bs-print .bs-mark.ok { background: #7fd48a; }
+#bs-print .bs-mark.warn { background: #ffd54a; }
+#bs-print .bs-mark.error { background: #ff8a80; }
+
+/* ---- code tab ---- */
+
+#bs-code-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; white-space: normal; }
+#bs-code-notes { flex-basis: 100%; margin: 0; padding: 0; list-style: none; font-size: 14px; color: #ffd54a; }
+#openScadPre .c-comment { color: #8a9a8a; }
+#openScadPre .c-string { color: #e6b673; }
+#openScadPre .c-number { color: #9ad1ff; }
+#openScadPre .c-word { color: #c9a0ff; }
+#openScadPre .c-shape { color: #7fd48a; }
+
+/* ---- toolbox ---- */
+
+#bs-search { padding: 6px; }
+#bs-search input {
+  width: 100%;
+  min-width: 90px;
+  height: 32px;
+  padding: 2px 6px;
+  font-size: 14px;
+  color: #fff;
+  background: #2a2a3a;
+  border: 1px solid #666;
+  border-radius: 4px;
+}
+#bs-search div { font-size: 13px; color: #ccc; min-height: 0; }
+
+body.bs-big .blocklyTreeRow { height: 34px !important; line-height: 34px !important; }
+body.bs-big .blocklyTreeLabel { font-size: 20px !important; }
+#bs-big-blocks[aria-pressed="true"] { color: #ffd54a !important; }
+
+/* ---- short screens (a Chromebook with the page's own toolbar above the app) ---- */
+
+@media (max-height: 699px) {
+  #mytekos-viewer-controls:not(.collapsed) {
+    left: 6px;
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  #mytekos-viewer-controls:not(.collapsed) .ctrl-body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+  }
+  #mytekos-viewer-controls:not(.collapsed) input[type="range"] { width: 60px; }
+  #mytekos-viewer-controls:not(.collapsed) #mytekos-dimensions { border: 0; margin: 0; padding: 0; white-space: nowrap; }
+  #mytekos-viewer-controls:not(.collapsed) ~ #bs-sliders { top: 62px; max-height: calc(100% - 112px); }
+}

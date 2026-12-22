@@ -16,12 +16,32 @@ var ExtraModules = (function () {
     return JSON.stringify(value);
   }
 
+  // Upstream gives a circle 5 sides when it is small enough, so a 1.5 mm button came out as a
+  // blob and an eye as a triangle. Only circles with no side count of their own are changed.
+  // The translator keeps its Context to itself, so this waits for the first module that has one.
+  function smoothSmallCircles(Context) {
+    if (Context.keepsSmallCirclesRound) return;
+    Context.keepsSmallCirclesRound = true;
+    var fragments = Context.get_fragments_from_r;
+    Context.get_fragments_from_r = function (r, ctx) {
+      var n = fragments(r, ctx);
+      if (r > 1e-6 && r < 3 && n < 16 && !(Context.contextVariableLookup(ctx, '$fn', 0) > 0)) return 16;
+      return n;
+    };
+  }
+
   function readArgs(ctx, inst, names) {
     var Context = ctx.constructor;
+    smoothSmallCircles(Context);
     var inner = Context.newContext(ctx, names, [], inst);
     var values = {};
     names.forEach(function (n) { values[n] = Context.contextVariableLookup(inner, n, undefined); });
-    return { ctx: inner, values: values, segments: function (r) { return Context.get_fragments_from_r(Math.abs(r), inner); } };
+    return {
+      ctx: inner,
+      values: values,
+      segments: function (r) { return Context.get_fragments_from_r(Math.abs(r), inner); },
+      fontResolution: function () { return Context.get_font_resolution(inner); }
+    };
   }
 
   // Everything inside the module's braces, unioned, as one JavaScript expression.
@@ -69,15 +89,34 @@ var ExtraModules = (function () {
 
   define('projection', ['cut'], { cut: false }, { children: true, run: 'projection' }, function (v) { return [!!v.cut]; });
 
-  define('bs_round_edges', ['r'], { r: 1 }, { children: true, run: 'roundEdges' }, function (v, a) {
-    return [v.r, Math.max(8, a.segments(v.r))];
+  // n is the block's place in Blockscad.measureTable. Round edges and sit-on-the-floor depend on
+  // the size of what is inside them, which OpenSCAD cannot ask for, so the render reports it back
+  // and the OpenSCAD export writes it as plain numbers.
+  define('bs_round_edges', ['r', 'n'], { r: 1, n: -1 }, { children: true, run: 'roundEdges' }, function (v, a) {
+    return [v.r, Math.max(8, a.segments(v.r)), v.n];
   });
 
   define('bs_shell', ['thickness', 'open_top'], { thickness: 1, open_top: false }, { children: true, run: 'shell' }, function (v, a) {
     return [v.thickness, !!v.open_top, Math.max(8, a.segments(v.thickness))];
   });
 
-  define('bs_on_floor', [], {}, { children: true, run: 'onFloor' }, function () { return []; });
+  define('bs_on_floor', ['n'], { n: -1 }, { children: true, run: 'onFloor' }, function (v) { return [v.n]; });
+
+  define('bs_revolve', ['angle', '$fn'], { angle: 360, $fn: 30 }, { children: true, run: 'revolve' }, function (v) {
+    return [v.angle, v.$fn];
+  });
+
+  define('bs_text', ['text', 'size', 'font', 'halign', 'valign', 'spacing'],
+    { text: '', size: 10, font: '', halign: 'left', valign: 'baseline', spacing: 1 },
+    { children: false, run: 'text' }, function (v, a) {
+      return [String(v.text), v.size, v.font, v.halign, v.valign, v.spacing, a.fontResolution()];
+    });
+
+  define('bs_points', ['points'], { points: [] }, { children: false, run: 'points' }, function (v) { return [v.points]; });
+
+  define('bs_picture', ['n', 'width'], { n: -1, width: 40 }, { children: false, run: 'picture' }, function (v) {
+    return [v.n, v.width];
+  });
 
   define('bs_regular_polygon', ['sides', 'r'], { sides: 6, r: 10 }, { children: false, run: 'regularPolygon' }, function (v) {
     return [v.sides, v.r];
@@ -291,6 +330,73 @@ var ExtraModules = (function () {
     return grown;
   }
 
+  // ---- what the render tells the page besides the model ----
+
+  var measured = {};
+  function measure(n, shape) {
+    if (!(n >= 0)) return;
+    var b = shape.getBounds();
+    var axes = shape instanceof CSG ? ['x', 'y', 'z'] : ['x', 'y'];
+    var now = { lo: axes.map(function (k) { return b[0][k]; }), hi: axes.map(function (k) { return b[1][k]; }) };
+    var before = measured[n];
+    // One block inside a loop is measured once per copy. If the copies differ there is no single
+    // number to write in the export, and it says so.
+    if (before && JSON.stringify([before.lo, before.hi]) !== JSON.stringify([now.lo, now.hi])) before.varies = true;
+    else if (!before) measured[n] = now;
+  }
+
+  // Flat shapes have no "shared" object per face to carry a block number, so each CAG keeps the
+  // outlines it was built from: parts is a list of { n, shape, cut }, cut meaning it was taken
+  // away. Everything that moves a flat shape goes through transform().
+  var MAX_PARTS = 400;
+  (function movePartsToo() {
+    var transform = CAG.prototype.transform;
+    CAG.prototype.transform = function (m) {
+      var out = transform.call(this, m);
+      if (this.parts) {
+        out.parts = this.parts.map(function (p) { return { n: p.n, shape: transform.call(p.shape, m), cut: p.cut }; });
+      }
+      return out;
+    };
+  })();
+
+  // Called once Manifold has settled, because fast-booleans.js replaces the same three methods.
+  function watchFlatParts() {
+    ['union', 'subtract', 'intersect'].forEach(function (op) {
+      var plain = CAG.prototype[op];
+      CAG.prototype[op] = function (others) {
+        var out = plain.apply(this, arguments);
+        var all = (this.parts || []).slice();
+        (others instanceof Array ? others : [others]).forEach(function (o) {
+          (o.parts || []).forEach(function (p) {
+            all.push(op === 'subtract' ? { n: p.n, shape: p.shape, cut: true } : p);
+          });
+        });
+        if (all.length) out.parts = all.slice(-MAX_PARTS);
+        return out;
+      };
+    });
+  }
+
+  function outlines(cag) {
+    return cag.getOutlinePaths().map(function (path) {
+      return path.points.map(function (pt) { return [pt._x, pt._y]; });
+    });
+  }
+
+  // Each part trimmed to what is left of it in the finished shape. A part that was cut away keeps
+  // its whole outline, so selecting the cutter still shows where it went.
+  function flatParts(cag) {
+    return (cag.parts || []).map(function (p) {
+      try {
+        var left = p.cut ? p.shape : p.shape.intersect(cag);
+        return left.sides.length ? { n: p.n, cut: !!p.cut, outlines: outlines(left) } : null;
+      } catch (e) {
+        return null;
+      }
+    }).filter(Boolean);
+  }
+
   function tagShared(shared, n) {
     var copy = new CSG.Polygon.Shared(shared.color);
     copy.blockTag = n;
@@ -301,11 +407,78 @@ var ExtraModules = (function () {
     return !(shape instanceof CSG) || shape.polygons.length === 0;
   }
 
+  function fromContours(contours, rule, emptyMessage) {
+    if (typeof FastBooleans === 'undefined' || !FastBooleans.active()) {
+      if (contours.length > 1) needManifold('This shape');
+      return CAG.fromPoints(contours[0]);
+    }
+    var made = [];
+    try {
+      var cs = new (FastBooleans.wasm().CrossSection)(contours, rule);
+      made.push(cs);
+      if (cs.isEmpty()) fail(emptyMessage);
+      return FastBooleans.fromCrossSection(cs);
+    } finally {
+      FastBooleans.deleteAll(made);
+    }
+  }
+
+  // Turns the painted shapes of an SVG into one set of outlines, once, when the picture is
+  // picked. Later paint covers earlier paint, and white counts as paper, so white on black is a
+  // hole. Comes back centered on 0, 0 and as wide as w.
+  function flattenPicture(layers) {
+    var wasm = needManifold('Shape from picture');
+    var CS = wasm.CrossSection;
+    var made = [];
+    try {
+      var sum = null;
+      for (var i = 0; i < layers.length;) {
+        // Runs of the same paint are joined in one go. A pixel drawing has thousands.
+        var run = [], add = layers[i].add;
+        for (; i < layers.length && layers[i].add === add; i++) {
+          var layer = layers[i];
+          var cs = new CS(layer.polygons, layer.rule);
+          made.push(cs);
+          run.push(cs);
+        }
+        var joined = run.length === 1 ? run[0] : CS.union(run);
+        made.push(joined);
+        if (!sum) sum = add ? joined : null;
+        else {
+          sum = add ? sum.add(joined) : sum.subtract(joined);
+          made.push(sum);
+        }
+      }
+      if (!sum || sum.isEmpty()) return null;
+      var b = sum.bounds();
+      var w = b.max[0] - b.min[0];
+      // Detail finer than a thousandth of the width cannot be printed or seen.
+      var simple = sum.simplify(w / 1500);
+      made.push(simple);
+      var cx = (b.max[0] + b.min[0]) / 2, cy = (b.max[1] + b.min[1]) / 2, k = 1000 / w;
+      return {
+        w: 1000,
+        c: simple.toPolygons().map(function (contour) {
+          var flat = [];
+          contour.forEach(function (p) { flat.push(Math.round((p[0] - cx) * k * 10) / 10, Math.round((p[1] - cy) * k * 10) / 10); });
+          return flat;
+        }).filter(function (flat) { return flat.length >= 6; })
+      };
+    } finally {
+      FastBooleans.deleteAll(made);
+    }
+  }
+
   var run = {
     // Marks every face that has no block yet with block n. Inner blocks tag first, so a face
     // keeps the innermost block that made it, and a hull or extrude claims the faces it built.
     tag: function (shape, n) {
-      if (!(shape instanceof CSG) || n < 0) return shape;
+      if (n < 0) return shape;
+      if (shape instanceof CAG) {
+        if (!shape.parts) shape.parts = [{ n: n, shape: shape, cut: false }];
+        return shape;
+      }
+      if (!(shape instanceof CSG)) return shape;
       var made = {};
       var polygons = shape.polygons.map(function (p) {
         var shared = p.shared || CSG.Polygon.defaultShared;
@@ -378,8 +551,9 @@ var ExtraModules = (function () {
 
     // Rounds the outside edges and keeps the overall size: shrink by r, then grow back by r
     // with a ball. Inside corners stay sharp, the same as the minkowski trick in OpenSCAD.
-    roundEdges: function (shape, r, segments) {
+    roundEdges: function (shape, r, segments, n) {
       if (!(shape instanceof CSG)) fail('Round edges works on 3D shapes.');
+      measure(n, shape);
       if (!(r > 0)) return shape;
       if (typeof FastBooleans === 'undefined' || !FastBooleans.active()) return shape.contract(r, segments).expand(r, segments);
       var out = withManifold(shape, function (m, wasm, made) {
@@ -425,10 +599,98 @@ var ExtraModules = (function () {
       }) || fail('Hollow made the shape disappear.');
     },
 
-    onFloor: function (shape) {
+    onFloor: function (shape, n) {
       var b = shape.getBounds();
+      measure(n, shape);
       if (shape instanceof CSG) return shape.tr([-(b[0].x + b[1].x) / 2, -(b[0].y + b[1].y) / 2, -b[0].z]);
       return shape.tr([-(b[0].x + b[1].x) / 2, -b[0].y, 0]);
+    },
+
+    // OpenSCAD's rotate_extrude(angle=). Upstream's own only goes all the way round.
+    revolve: function (shape, angle, faces) {
+      if (!(shape instanceof CAG)) fail('Rotate extrude works on 2D shapes.');
+      if (!shape.sides.length) return new CSG();
+      faces = Math.max(3, Math.round(faces) || 30);
+      if (Math.abs(angle) >= 360) return shape.rotate_extrude({ faces: faces, radius: 0, tsteps: 0, twist: 0 });
+      if (!angle) fail('Rotate extrude needs an angle that is not 0.');
+      var wasm = needManifold('Rotate extrude with an angle');
+      var made = [];
+      try {
+        // Upstream folds whatever is left of the axis over to the right, so this does too.
+        var whole = FastBooleans.toCrossSection(shape);
+        made.push(whole);
+        var flipped = whole.mirror([1, 0]);
+        made.push(flipped);
+        var both = wasm.CrossSection.union([whole, flipped]);
+        made.push(both);
+        var b = both.bounds();
+        var right = wasm.CrossSection.square([b.max[0] + 1, b.max[1] - b.min[1] + 2]);
+        made.push(right);
+        var placed = right.translate([0, b.min[1] - 1]);
+        made.push(placed);
+        var half = both.intersect(placed);
+        made.push(half);
+        var solid = half.revolve(Math.max(1, Math.ceil(faces * Math.abs(angle) / 360)), Math.abs(angle));
+        made.push(solid);
+        if (solid.isEmpty()) fail('Rotate extrude found nothing beside the axis to turn.');
+        if (angle < 0) {
+          solid = solid.rotate([0, 0, angle]);
+          made.push(solid);
+        }
+        return FastBooleans.fromManifold(solid, FastBooleans.newPalette());
+      } finally {
+        FastBooleans.deleteAll(made);
+      }
+    },
+
+    // Text with alignment and letter spacing. Plain and centered text still go through upstream.
+    text: function (text, size, fontName, halign, valign, spacing, resolution) {
+      var font = Blockscad.fonts[fontName];
+      if (!font) fail('That font did not load. Press Render to try again.');
+      if (!(spacing > 0)) fail('Letter spacing has to be more than 0. 1 is normal.');
+      var edges = [], lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+      var curve = fontName === '\u7b80\u4f53\u4e2d\u6587' ? 2 : 1;
+      font.forEachGlyph(text, 0, 0, size * 4 / 3, undefined, function (glyph, x, y, fontSize) {
+        var made = Blockscad.pathToPoints(glyph.getPath(x * spacing, y, fontSize), resolution, false, curve);
+        made[1].forEach(function (outline) {
+          var pts = outline.map(function (i) { return made[0][i]; });
+          if (curve === 1) pts.reverse();
+          pts.forEach(function (p, i) {
+            var q = pts[(i + 1) % pts.length];
+            lo = [Math.min(lo[0], p[0]), Math.min(lo[1], p[1])];
+            hi = [Math.max(hi[0], p[0]), Math.max(hi[1], p[1])];
+            var a = [+p[0].toFixed(3), +p[1].toFixed(3)], b = [+q[0].toFixed(3), +q[1].toFixed(3)];
+            if (a[0] !== b[0] || a[1] !== b[1]) edges.push([a, b]);
+          });
+        });
+      });
+      if (!edges.length) fail('There is no text to show. Type something in the text block.');
+      var dx = halign === 'center' ? -(lo[0] + hi[0]) / 2 : (halign === 'right' ? -hi[0] : 0);
+      var dy = valign === 'center' ? -(lo[1] + hi[1]) / 2 : (valign === 'top' ? -hi[1] : (valign === 'bottom' ? -lo[1] : 0));
+      return CAG.fromEdges(edges).tr([dx, dy, 0]);
+    },
+
+    points: function (points) {
+      if (!(points instanceof Array)) fail('Polygon needs a list of points.');
+      var pts = points.filter(function (p) {
+        return p instanceof Array && isFinite(p[0]) && isFinite(p[1]) && p[0] !== null && p[1] !== null;
+      }).map(function (p) { return [Number(p[0]), Number(p[1])]; });
+      if (pts.length !== points.length) fail('Every item in a polygon\'s list has to be a point with an X and a Y.');
+      if (pts.length < 3) fail('A polygon needs at least 3 points.');
+      return fromContours([pts], 'EvenOdd', 'Those points are all in one line, so there is no shape to fill.');
+    },
+
+    // An outline that was read from an SVG when the picture was picked (js/picture-shape.js).
+    picture: function (n, width) {
+      var pic = ExtraModules.pictures && ExtraModules.pictures[n];
+      if (!pic) fail('Pick a picture for the "shape from picture" block.');
+      if (!(width > 0)) fail('The picture needs a width bigger than 0.');
+      var k = width / pic.w;
+      return fromContours(pic.c.map(function (flat) {
+        var pts = [];
+        for (var i = 0; i < flat.length; i += 2) pts.push([flat[i] * k, flat[i + 1] * k]);
+        return pts;
+      }), 'EvenOdd', 'That picture has no filled shapes in it.');
     },
 
     regularPolygon: function (sides, r) {
@@ -489,6 +751,12 @@ var ExtraModules = (function () {
     has: function (name) { return adaptors.hasOwnProperty(name); },
     adaptor: function (name, factory) { return adaptors[name](factory); },
     run: run,
-    isEmpty3d: isEmpty3d
+    isEmpty3d: isEmpty3d,
+    pictures: [],
+    flattenPicture: flattenPicture,
+    flatParts: flatParts,
+    watchFlatParts: watchFlatParts,
+    startMeasuring: function () { measured = {}; },
+    measured: function () { return measured; }
   };
 })();

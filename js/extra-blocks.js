@@ -10,22 +10,33 @@
 (function () {
   var OS = Blockly.OpenSCAD;
 
-  // Toolbox tabs are colored by position (Blockscad.Toolbox.setCatColors), so the Modify tab gets
-  // its own slot in both color schemes, right after Set Ops where it sits in the toolbox.
-  (function addModifyColor() {
+  // Toolbox tabs are colored by position (Blockscad.Toolbox.setCatColors), so a new tab needs its
+  // own slot in both color schemes, at the place where it sits in the toolbox.
+  function addCategoryColor(name, after, classic, pale) {
     var T = Blockscad.Toolbox;
-    if (T.allcats.indexOf('HEX_MODIFY') >= 0) return;
-    var at = T.allcats.indexOf('HEX_SETOP') + 1;
-    T.allcats.splice(at, 0, 'HEX_MODIFY');
-    T.colorScheme.one.splice(at, 0, '#00897B');
-    T.colorScheme.two.splice(at, 0, '#2a9d8f');
+    if (T.allcats.indexOf(name) >= 0) return;
+    var at = T.allcats.indexOf(after) + 1;
+    T.allcats.splice(at, 0, name);
+    T.colorScheme.one.splice(at, 0, classic);
+    T.colorScheme.two.splice(at, 0, pale);
     T.whichCatsInAdv = T.allcats.map(function (c, i) { return i; });
     T.whichCatsInExp = T.whichCatsInAdv.slice();
     T.whichCatsInSimple = T.whichCatsInSimple.map(function (i) { return i >= at ? i + 1 : i; });
-  })();
+  }
+  addCategoryColor('HEX_MODIFY', 'HEX_SETOP', '#00897B', '#2a9d8f');
   function modifyColour() {
     return Blockscad.Toolbox.HEX_MODIFY || '#00897B';
   }
+
+  // What one render needs to know about its blocks, by number: blocks (js/pick.js), measure
+  // (round edges, sit on the floor) and pictures. A render works on its own copy, because the
+  // last model stays on screen, and clickable, until the next one is ready.
+  function newTables() {
+    return { blocks: [], measure: [], pictures: [] };
+  }
+  Blockscad.renderTables = newTables();
+  Blockscad.shownTables = newTables();
+  Blockscad.measured = {};
 
   function num(block, name, fallback) {
     var code = OS.valueToCode(block, name, OS.ORDER_ATOMIC);
@@ -106,6 +117,24 @@
     return block.appendValueInput(name).setCheck('Number').appendField(label).setAlign(Blockly.ALIGN_RIGHT);
   }
 
+  function short(v) {
+    return String(Math.round(v * 1000) / 1000 || 0);
+  }
+
+  // The size of what was inside this block at the last render, or null. A block whose copies came
+  // out different sizes has no one answer either.
+  function lastSize(block) {
+    var box = Blockscad.measured[block.id];
+    return box && !box.varies ? box : null;
+  }
+
+  // Things the person taking the OpenSCAD code has to be told. Filled while the code is written,
+  // shown by the Code tab and by "Save OpenSCAD code".
+  Blockscad.exportNotes = [];
+  function note(text) {
+    if (Blockscad.exportNotes.indexOf(text) < 0) Blockscad.exportNotes.push(text);
+  }
+
   // ---- 2D shapes ----
 
   Blockly.Blocks.bs_regular_polygon = {
@@ -177,7 +206,18 @@
     }
   });
   OS.bs_round_edges = function (block) {
-    return wrapStatement(block, 'bs_round_edges(r=' + positive(block, 'RAD', 1) + ')');
+    var r = positive(block, 'RAD', 1);
+    if (Blockscad.renderingNow) {
+      return wrapStatement(block, 'bs_round_edges(r=' + r + ', n=' + (Blockscad.renderTables.measure.push(block.id) - 1) + ')');
+    }
+    var box = lastSize(block);
+    if (!box) {
+      note('Round edges needs a render first. Press Render, then take the code again.');
+      return '// Round edges is missing here. Press Render in BlocksCAD, then take the code again.\n' + wrapStatement(block, 'union()');
+    }
+    var middle = box.lo.map(function (v, i) { return short((v + box.hi[i]) / 2); });
+    var size = box.lo.map(function (v, i) { return short(box.hi[i] - v); });
+    return wrapStatement(block, 'bs_round_edges(r=' + r + ', middle=[' + middle.join(', ') + '], size=[' + size.join(', ') + '])');
   };
 
   Blockly.Blocks.bs_shell = wrapperBlock({
@@ -195,6 +235,11 @@
     }
   });
   OS.bs_shell = function (block) {
+    if (!Blockscad.renderingNow) {
+      positive(block, 'THICK', 1);
+      note('Hollow does not come across to OpenSCAD. Those shapes are solid in this file.');
+      return '// "Hollow out" does not come across to OpenSCAD, so this shape is solid here.\n' + wrapStatement(block, 'union()');
+    }
     return wrapStatement(block, 'bs_shell(thickness=' + positive(block, 'THICK', 1) + ', open_top=' + block.getFieldValue('OPEN') + ')');
   };
 
@@ -223,7 +268,7 @@
     var z = this.getInput('ZVAL');
     var was = this.previousConnection.check_;
     this.previousConnection.setCheck(types);
-    this.getInput('A').connection.setCheck(types);
+    (this.getInput('A') || this.getInput('DO')).connection.setCheck(types);
     for (var i = 1; i <= (this.plusCount_ || 0); i++) this.getInput('PLUS' + i).connection.setCheck(types);
     if (!z) return;
     if (types[0] === 'CAG' && was[0] === 'CSG') hideMyInput(z, visible);
@@ -266,7 +311,18 @@
     setType: flexibleType
   });
   OS.bs_on_floor = function (block) {
-    return wrapStatement(block, 'bs_on_floor()');
+    if (Blockscad.renderingNow) {
+      return wrapStatement(block, 'bs_on_floor(n=' + (Blockscad.renderTables.measure.push(block.id) - 1) + ')');
+    }
+    var box = lastSize(block);
+    if (!box) {
+      note('Sit on the floor needs a render first. Press Render, then take the code again.');
+      return '// Sit on the floor is missing here. Press Render in BlocksCAD, then take the code again.\n' + wrapStatement(block, 'union()');
+    }
+    // A flat shape sits with its bottom edge on the X axis, the same as the render does it.
+    var move = [-(box.lo[0] + box.hi[0]) / 2, box.lo.length === 2 ? -box.lo[1] : -(box.lo[1] + box.hi[1]) / 2, box.lo.length === 2 ? 0 : -box.lo[2]];
+    return '// Sit on the floor: OpenSCAD cannot measure a shape, so these numbers come from the last render.\n' +
+      wrapStatement(block, 'translate([' + move.map(short).join(', ') + '])');
   };
 
   // ---- toolbox ----
@@ -285,30 +341,50 @@
     '<block type="bs_projection"></block>' +
     '</category>';
 
+  // category is one of upstream's strings (Toolbox.cat2D...). Only its start is looked for,
+  // because another file may have added blocks to its end already. Returns where it closes.
+  function endOfCategory(xml, category) {
+    var start = category ? category.slice(0, category.indexOf('</category>')) : '';
+    var at = start ? xml.indexOf(start) : -1;
+    return at < 0 ? -1 : xml.indexOf('</category>', at + start.length);
+  }
   function addToCategory(xml, category, extra) {
-    if (!category || xml.indexOf(category) < 0) return xml;
-    return xml.replace(category, category.replace(/<\/category>$/, extra + '</category>'));
+    var end = endOfCategory(xml, category);
+    return end < 0 ? xml : xml.slice(0, end) + extra + xml.slice(end);
+  }
+  function addAfterCategory(xml, category, extra) {
+    var end = endOfCategory(xml, category);
+    if (end < 0) return xml;
+    end += '</category>'.length;
+    return xml.slice(0, end) + extra + xml.slice(end);
   }
 
-  function extendToolbox() {
+  // Other files add their blocks through addToToolbox(change), where change(xml, Toolbox) returns
+  // the new xml. The toolbox is rebuilt when the language changes, so each change is kept.
+  var changes = [];
+  function change(xml, T) {
+    xml = addToCategory(xml, T.cat2D, EXTRA_2D);
+    xml = addToCategory(xml, T.cat2DTriangles, EXTRA_2D);
+    return addAfterCategory(xml, T.catSetOps, MODIFY);
+  }
+  function applyChange(c) {
     var T = Blockscad.Toolbox;
     ['adv', 'advExp', 'adv_w_triangles'].forEach(function (name) {
-      var xml = T[name];
-      if (!xml || xml.indexOf('bs_round_edges') >= 0) return;
-      xml = addToCategory(xml, T.cat2D, EXTRA_2D);
-      xml = addToCategory(xml, T.cat2DTriangles, EXTRA_2D);
-      if (T.catSetOps && xml.indexOf(T.catSetOps) >= 0) xml = xml.replace(T.catSetOps, T.catSetOps + MODIFY);
-      T[name] = xml;
+      if (T[name]) T[name] = c(T[name], T);
     });
+  }
+  function addToToolbox(c) {
+    changes.push(c);
+    if (Blockscad.Toolbox.adv) applyChange(c);
   }
 
   var createToolbox = Blockscad.Toolbox.createToolbox;
   Blockscad.Toolbox.createToolbox = function () {
     var out = createToolbox.apply(this, arguments);
-    extendToolbox();
+    changes.forEach(applyChange);
     return out;
   };
-  if (Blockscad.Toolbox.adv) extendToolbox();
+  addToToolbox(change);
 
   // ---- 2D / 3D typing for stacks holding the new blocks ----
 
@@ -394,14 +470,15 @@
   // written out at the top. Rendering here skips this: the worker has its own versions, and a
   // module defined in the code would hide them.
 
-  // No spaces around "=" inside these: the Code tab's formatter (Blockscad.processCodeForOutput)
-  // turns "name = value," into "name = value;" to tidy variable lists, and broke the points.
   var PRELUDE = {
     bs_regular_polygon: 'module bs_regular_polygon(sides=6, r=10) {\n  polygon([for (i=[0:sides-1]) [r*cos(90+360*i/sides), r*sin(90+360*i/sides)]]);\n}',
     bs_star: 'module bs_star(points=5, r1=10, r2=5) {\n  polygon([for (i=[0:2*points-1]) [(i%2==0 ? r1 : r2)*cos(90+180*i/points), (i%2==0 ? r1 : r2)*sin(90+180*i/points)]]);\n}',
-    bs_round_edges: '// OpenSCAD has no exact match for "round edges", so here it leaves the shape as it is.\nmodule bs_round_edges(r=1) { children(); }',
-    bs_shell: '// OpenSCAD has no exact match for "hollow out", so here it leaves the shape as it is.\nmodule bs_shell(thickness=1, open_top=false) { children(); }',
-    bs_on_floor: '// OpenSCAD cannot measure a shape, so "sit on the floor" leaves it where it is.\nmodule bs_on_floor() { children(); }'
+    bs_round_edges: '// Round edges: close to the BlocksCAD shape, but slower in OpenSCAD. It shrinks the shape by r,\n' +
+      '// then grows it back with a ball. middle and size were measured by the last render.\n' +
+      'module bs_round_edges(r=1, middle=[0,0,0], size=[1,1,1]) {\n' +
+      '  minkowski() {\n' +
+      '    translate(middle) scale([for (s=size) max(s-2*r, 0.01)/s]) translate(-middle) children();\n' +
+      '    sphere(r=r, $fn=16);\n  }\n}'
   };
 
   var doRender = Blockscad.doRender;
@@ -410,6 +487,7 @@
     // left the last model's size showing.
     var size = document.getElementById('mytekos-dimensions');
     if (size) size.textContent = '';
+    Blockscad.renderTables = newTables();
     Blockscad.renderingNow = true;
     try {
       return doRender.apply(this, arguments);
@@ -418,13 +496,118 @@
     }
   };
 
+  // Lines that go above everything else, in the render as well as the export: slider values.
+  var topLines = [];
+
+  // Modules a file needs that are long and not worth reading: a picture's outline. They go last.
+  var modules = [];
+  function addPictureModule(body) {
+    var at = modules.indexOf(body);
+    if (at < 0) at = modules.push(body) - 1;
+    return 'picture_' + (at + 1);
+  }
+
   var workspaceToCode = OS.workspaceToCode;
-  OS.workspaceToCode = function () {
+  OS.workspaceToCode = function (workspace) {
+    if (!Blockscad.renderingNow) {
+      Blockscad.exportNotes = [];
+      modules = [];
+    }
     var code = workspaceToCode.apply(this, arguments);
-    if (Blockscad.renderingNow) return code;
+    var top = topLines.map(function (lines) { return lines(workspace || Blockscad.workspace); }).join('');
+    if (Blockscad.renderingNow) return top + code;
     var used = Object.keys(PRELUDE).filter(function (name) { return code.indexOf(name + '(') >= 0; });
-    if (!used.length) return code;
-    return '// Extra BlocksCAD blocks, written out so this file also opens in OpenSCAD.\n' +
-      used.map(function (n) { return PRELUDE[n]; }).join('\n') + '\n\n' + code;
+    if (used.length) {
+      code = '// Extra BlocksCAD blocks, written out so this file also opens in OpenSCAD.\n' +
+        used.map(function (n) { return PRELUDE[n]; }).join('\n') + '\n\n' + code;
+    }
+    // Without this OpenSCAD draws a 2 mm circle with 5 or 6 sides.
+    if (/\b(circle|sphere|cylinder|offset)\(/.test(code)) code = '$fs=0.5; // keeps small circles round\n\n' + code;
+    return top + (top && '\n') + code + modules.map(function (body, i) {
+      return '\n\n' + body.replace('NAME', 'picture_' + (i + 1));
+    }).join('');
+  };
+
+  function splitArguments(text) {
+    var out = [], depth = 0, quoted = false, from = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (quoted) {
+        if (c === '\\') i++;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === '(' || c === '[') depth++;
+      else if (c === ')' || c === ']') depth--;
+      else if (c === ',' && !depth) {
+        out.push(text.slice(from, i));
+        from = i + 1;
+      }
+    }
+    out.push(text.slice(from));
+    return out.map(function (a) { return a.trim(); });
+  }
+
+  // Turns the generators' assign(...) wrappers into plain OpenSCAD lines. Upstream did this with
+  // one pattern that changed the last comma on any line with " = " in it to a semicolon, which
+  // broke every text() call in the exported file.
+  Blockscad.processCodeForOutput = function (code) {
+    return code.split('\n').map(function (line) {
+      var m = /^(\s*)(.*?)\bassign\((.*)\)\{(.*)$/.exec(line);
+      if (!m || /^\s*\/\//.test(line)) return line;
+      var args = splitArguments(m[3]);
+      if (/^\$fn\s*=/.test(args[0])) return m[1] + m[2] + '{\n' + m[1] + '  ' + args.join('; ') + ';' + m[4];
+      return m[1] + m[2] + args.map(function (a) { return a + ';'; }).join('\n' + m[1]) + m[4];
+    }).join('\n')
+      .replace(/.+end assign\n/g, '')
+      .replace(/\n\s*\n\s*\n/g, '\n\n')
+      .replace(/group\(\)\{/g, 'union(){');
+  };
+
+  // What a render would run right now, without disturbing the tables of one that is running.
+  // Pictures are in the code by number only, so their outlines are added to the end.
+  Blockscad.codeForRender = function () {
+    var tables = Blockscad.renderTables;
+    Blockscad.renderTables = newTables();
+    Blockscad.renderingNow = true;
+    try {
+      return OS.workspaceToCode(Blockscad.workspace) + JSON.stringify(Blockscad.renderTables.pictures);
+    } finally {
+      Blockscad.renderingNow = false;
+      Blockscad.renderTables = tables;
+    }
+  };
+
+  // The code exactly as a person should get it, with exportNotes filled in.
+  Blockscad.codeForOutput = function () {
+    return Blockscad.processCodeForOutput(OS.workspaceToCode(Blockscad.workspace));
+  };
+
+  var saveOpenscadLocal = Blockscad.saveOpenscadLocal;
+  Blockscad.saveOpenscadLocal = function () {
+    var out = saveOpenscadLocal.apply(this, arguments);
+    if (Blockscad.exportNotes.length) {
+      bootbox.alert({ title: 'About this file', message: Blockscad.exportNotes.map(function (n) { return $('<p>').text(n)[0].outerHTML; }).join('') });
+    }
+    return out;
+  };
+
+  // For the other block files.
+  Blockscad.ExtraBlocks = {
+    num: num,
+    positive: positive,
+    wrapStatement: wrapStatement,
+    wrapperBlock: wrapperBlock,
+    numberInput: numberInput,
+    flexibleType: flexibleType,
+    shadow: shadow,
+    short: short,
+    note: note,
+    topLines: topLines,
+    addPictureModule: addPictureModule,
+    addCategoryColor: addCategoryColor,
+    addToCategory: addToCategory,
+    addAfterCategory: addAfterCategory,
+    MODIFY: MODIFY,
+    addToToolbox: addToToolbox
   };
 })();
