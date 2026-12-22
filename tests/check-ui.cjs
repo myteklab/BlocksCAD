@@ -16,7 +16,14 @@ const slider = (now) => block('bs_slider', field('VAR', 'wide') + field('MIN', 5
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
-  const { w, errors } = await h.openPage();
+  const blobs = [];
+  const { w, errors } = await h.openPage({
+    beforeParse(win) {
+      const Made = win.Blob;
+      win.Blob = function (parts, o) { blobs.push((parts || []).filter((p) => typeof p === 'string').join('')); return new Made(parts, o); };
+      win.Blob.prototype = Made.prototype;
+    }
+  });
   const S = w.Blockscad, d = w.document, proc = S.gProcessor;
   const width = () => h.size(proc.currentObject)[0];
   const said = () => d.getElementById('bs-render-time').textContent;
@@ -145,8 +152,25 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     },
     'saving says where it goes'() {
       S.setHost({ savesToFiles: true });
-      assert.equal(d.getElementById('saveLocal').textContent, 'Save Blocks to My Files');
-      assert.match(S.Msg.SAVE_SCAD_LOCAL, /to My Files$/);
+      assert.equal(d.getElementById('saveOpenscad').textContent, 'Save OpenSCAD code to My Files');
+      assert.equal(d.getElementById('saveLocal').textContent, 'Save Blocks to your Computer');
+    },
+    'saving blocks is a download, whatever the page did to saveAs'() {
+      const theirs = w.saveAs;
+      let taken = 0;
+      w.saveAs = () => { taken++; };
+      const made = blobs.length;
+      d.getElementById('saveLocal').click();
+      w.saveAs = theirs;
+      assert.equal(taken, 0);
+      assert.match(blobs.slice(made).join(''), /<xml[\s\S]*bs_slider/);
+    },
+    'picking GLB is not an error'() {
+      const menu = d.getElementById('render-type');
+      if (!menu.querySelector('[value=glb]')) menu.add(new w.Option('GLB', 'glb'));
+      menu.value = 'glb';
+      menu.dispatchEvent(new w.Event('change'));
+      assert.equal(proc.selectedFormatInfo().extension, 'glb');
     },
     async 'an empty text box waits, and typing in it never deletes a block'() {
       const before = w.Blockly.Xml.workspaceToDom(S.workspace);
@@ -282,7 +306,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   }
   // Both are there without any of the added files: jsdom has no canvas, and upstream reads a
   // variable it never set.
-  const surprising = errors.filter((e) => !/getContext\(\)|width is not defined/.test(e));
+  // The third is jsdom refusing to follow the download link of a saved file.
+  const surprising = errors.filter((e) => !/getContext\(\)|width is not defined|navigation to another Document/.test(e));
   if (surprising.length) { bad++; console.log('FAIL page errors: ' + [...new Set(surprising)].join('\n').slice(0, 1500)); }
   console.log(bad ? bad + ' failed' : 'all passed');
   process.exit(bad ? 1 : 0);

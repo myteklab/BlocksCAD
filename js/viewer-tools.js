@@ -8,7 +8,7 @@
 //   sendToPrinter(stl, name)    a Blob
 //   openInOpenSCAD(code, name)
 //   savePicture(png, name)      a Blob
-//   savesToFiles        true if saved files go to the page's own storage and not to a download
+//   savesToFiles        true if saveAs puts files in the page's own storage and not in a download
 // Anything not set falls back to plain browser behavior, or its button stays hidden.
 
 (function () {
@@ -18,10 +18,8 @@
     if (document.getElementById('bs-big-blocks')) Blockscad.setBigBlocks(wantsBig(), false);
     if (Blockscad.host.savesToFiles) {
       // In Msg as well as on the page: upstream fills the menu a second time as it starts.
-      [['SAVE_BLOCKS_LOCAL', '#saveLocal'], ['SAVE_SCAD_LOCAL', '#saveOpenscad']].forEach(function (item) {
-        Blockscad.Msg[item[0]] = Blockscad.Msg[item[0]].replace('to your Computer', 'to My Files');
-        $('#file-menu ' + item[1]).text(Blockscad.Msg[item[0]]);
-      });
+      Blockscad.Msg.SAVE_SCAD_LOCAL = Blockscad.Msg.SAVE_SCAD_LOCAL.replace('to your Computer', 'to My Files');
+      $('#saveOpenscad').text(Blockscad.Msg.SAVE_SCAD_LOCAL);
     }
     window.dispatchEvent(new Event('bs-host'));
   };
@@ -31,6 +29,22 @@
   var setCsg = Blockscad.Viewer.prototype.setCsg;
   Blockscad.Viewer.prototype.setCsg = function (shape, big) {
     return setCsg.call(this, Blockscad.Processor.convertToSolid(shape), big);
+  };
+
+  // A blocks file is for "Load Blocks from your Computer", so it is always a real download, also
+  // where the page around BlocksCAD has replaced saveAs with its own storage.
+  var download = window.saveAs;
+  Blockscad.saveBlocksLocal = function () {
+    var xml = Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(Blockscad.workspace));
+    download(new Blob([xml], { type: 'text/plain;charset=utf-8' }), ($('#project-name').val() || 'BlocksCAD') + '.xml');
+    Blockscad.setSaveNeeded(false);
+  };
+
+  // GLB is added to the file types in index.html, and upstream's lookup had never heard of it.
+  var formatInfo = Blockscad.Processor.prototype.formatInfo;
+  Blockscad.Processor.prototype.formatInfo = function (format) {
+    if (format === 'glb') return { displayName: 'GLB (3D Model)', extension: 'glb', mimetype: 'model/gltf-binary' };
+    return formatInfo.apply(this, arguments);
   };
 
   // Upstream says "1 blocks are missing fields".

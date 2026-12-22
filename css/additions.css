@@ -23,6 +23,7 @@
 #renderPane #render-ongoing { position: static; flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 14px; }
 #renderPane #stl_buttons { flex: none; margin-left: auto; white-space: nowrap; }
 #renderPane #render-type { width: 130px; }
+#renderPane #stlButton { padding: 8px 10px; font-size: 14px; }
 
 #bs-auto-box { flex: none; min-width: 66px; }
 #bs-auto {
