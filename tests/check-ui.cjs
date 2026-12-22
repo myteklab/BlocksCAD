@@ -43,7 +43,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     async 'an empty spot keeps the last model and does not complain'() {
       S.workspace.getTopBlocks()[0].getInputTargetBlock('XVAL').dispose();
       await sleep(900);
-      assert.match(said(), /empty spot/);
+      assert.match(d.getElementById('bs-note').textContent, /empty spot/);
       assert.equal(width(), 25);
       assert.equal(d.getElementById('error-message').textContent, '');
     },
@@ -87,6 +87,62 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       S.workspace.undo(false);
       await wide(20);
       assert.equal(d.querySelector('#bs-sliders input').value, '20');
+    },
+    async 'undo and Delete work while a slider has the focus'() {
+      const input = d.querySelector('#bs-sliders input');
+      const press = (el, keyCode, more) => el.dispatchEvent(new w.KeyboardEvent('keydown', { keyCode, bubbles: true, cancelable: true, ...more }));
+      input.focus();
+      input.value = 40; input.dispatchEvent(new w.Event('input')); input.dispatchEvent(new w.Event('change'));
+      await wide(40);
+      press(input, 90, { metaKey: true });
+      await wide(20);
+      d.getElementById('blocklyDiv').dispatchEvent(new w.Event('pointerdown', { bubbles: true }));
+      assert.notEqual(d.activeElement, input);
+    },
+    async 'letting go of a slider while it draws still ends on its value'() {
+      const input = d.querySelector('#bs-sliders input');
+      for (const [n, wait] of [[30, 20], [41, 24], [22, 28], [45, 35], [27, 45]]) {
+        input.value = n;
+        input.dispatchEvent(new w.Event('input'));
+        await sleep(wait);
+        input.dispatchEvent(new w.Event('change'));
+        await wide(n);
+      }
+      input.value = 20;
+      input.dispatchEvent(new w.Event('input'));
+      input.dispatchEvent(new w.Event('change'));
+      await wide(20);
+    },
+    async 'an empty text box waits, and typing in it never deletes a block'() {
+      const before = w.Blockly.Xml.workspaceToDom(S.workspace);
+      h.loadBlocks(w, block('bs_textbox', field('VAR', 'who') + field('TEXT', 'Bo')) + block('bs_3dtext', field('CENTERDROPDOWN', 'false') + variable('TEXT', 'who') + num('SIZE', 10) + num('THICKNESS', 2)));
+      await h.waitFor(() => proc.hasSolid() && !proc.processing, 8000, 'the word');
+      await sleep(700);
+      const typed = d.querySelector('#bs-sliders input');
+      typed.value = '';
+      typed.dispatchEvent(new w.Event('input'));
+      await sleep(900);
+      assert.ok(proc.hasSolid());
+      assert.match(d.getElementById('bs-note').textContent, /text box is empty/);
+      assert.equal(d.getElementById('error-message').textContent, '');
+      S.workspace.getTopBlocks(true)[1].select();
+      d.querySelector('#bs-sliders input').dispatchEvent(new w.KeyboardEvent('keydown', { keyCode: 8, bubbles: true, cancelable: true }));
+      assert.equal(S.workspace.getTopBlocks().length, 2);
+      assert.equal(S.workspace.getAllBlocks().find((b) => b.type === 'bs_3dtext').getField('CENTERDROPDOWN').getText(), 'left');
+      S.workspace.clear();
+      w.Blockly.Xml.domToWorkspace(before, S.workspace);
+    },
+    'a press in the search box is left alone'() {
+      const press = (el) => { const e = new w.Event('pointerdown', { bubbles: true, cancelable: true }); e.button = 0; el.dispatchEvent(e); return e.defaultPrevented; };
+      assert.equal(press(d.querySelector('#bs-search input')), false);
+      assert.equal(press(d.querySelector('.blocklyTreeRow')), true);
+    },
+    async 'a saved view names itself in the menu'() {
+      await h.waitFor(() => proc.viewer.controls.targetSpherical, 3000, 'the controls');
+      for (const [name, theta, phi] of [['top', -Math.PI, 0.05], ['right', Math.PI / 2 - 2 * Math.PI, Math.PI / 2]]) {
+        w.applyGalleryView({ radius: 90, theta, phi, target: [0, 0, 0] });
+        assert.equal(d.getElementById('viewMenu').value, name);
+      }
     },
     async 'renaming a slider keeps its blocks'() {
       w.Blockly.Variables.renameVariable('wide', 'tall', S.workspace);
@@ -132,7 +188,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const r = S.printCheck(await h.render(w));
       assert.equal(levels(r), 'eeowwe');
       S.openPrintCheck();
-      [...d.querySelectorAll('#bs-print button')].filter((b) => b.textContent === 'Show me').forEach((b) => b.click());
+      const named = (t) => [...d.querySelectorAll('#bs-print button')].filter((b) => b.textContent === t);
+      named('Show me').forEach((b) => {
+        b.click();
+        assert.ok(d.getElementById('bs-print').classList.contains('folded'));
+        named('Back to the list')[0].click();
+      });
+      assert.equal(d.querySelectorAll('#bs-print.folded, .bs-folded').length, 0);
       S.sitOnFloor();
       await h.waitFor(() => proc.hasSolid() && !proc.processing && proc.currentObject.getBounds()[0].z === 0, 8000, 'the model to drop');
       assert.deepEqual(Array.from(S.workspace.getTopBlocks(), (b) => b.type), ['bs_on_floor']);

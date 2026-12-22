@@ -91,7 +91,7 @@
                   <block type="bs_text" id="g7Xs,X:{adgH81zUYLg^">
                     <field name="FONT">0</field>
                     <field name="CENTERDROPDOWN">true</field>
-                    <field name="VALIGN">middle</field>
+                    <field name="VALIGN">center</field>
                     <field name="SPACING">1</field>
                     <value name="TEXT">
                       <block type="variables_get" id="cJ?*#W(EkKP}QJNIHb#2">

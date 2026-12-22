@@ -299,6 +299,22 @@
     if (viewer().onDraw) viewer().onDraw();
   }
 
+  // The list covers most of the model, so it folds down to one line while a part is marked.
+  function fold(title) {
+    var line = document.createElement('div');
+    line.className = 'bs-folded';
+    var words = document.createElement('b');
+    words.textContent = title;
+    line.appendChild(words);
+    line.appendChild(button('Back to the list', function () {
+      unmark();
+      line.remove();
+      panel.classList.remove('folded');
+    }));
+    panel.appendChild(line);
+    panel.classList.add('folded');
+  }
+
   function showMe(g, tris) {
     unmark();
     var v = viewer(), geo = new THREE.Geometry(), votes = {}, best = -1;
@@ -371,7 +387,10 @@
       words.appendChild(title);
       if (item.detail) words.appendChild(document.createTextNode(item.detail));
       row.appendChild(words);
-      if (item.tris) row.appendChild(button('Show me', function () { showMe(result.geometry, item.tris); }));
+      if (item.tris) row.appendChild(button('Show me', function () {
+        showMe(result.geometry, item.tris);
+        fold(item.title);
+      }));
       if (item.fix) row.appendChild(button('Sit it on the floor', sitOnFloor));
       panel.appendChild(row);
     });
@@ -392,7 +411,7 @@
       });
       panel.appendChild(send);
     }
-    viewer().renderer.domElement.parentElement.appendChild(panel);
+    Blockscad.viewDock().appendChild(panel);
   }
   Blockscad.openPrintCheck = open;
 

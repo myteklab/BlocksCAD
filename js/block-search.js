@@ -117,8 +117,24 @@
       input.value = '';
       search();
     });
-    toolbox.HtmlDiv.insertBefore(holder, toolbox.HtmlDiv.firstChild);
+    var div = toolbox.HtmlDiv;
+    div.insertBefore(holder, div.firstChild);
+    // Blockly makes the toolbox as tall as the block area thinks it is. Where that runs past the
+    // window, the last categories were out of reach and there was nothing to scroll.
+    var position = toolbox.position;
+    toolbox.position = function () {
+      position.apply(this, arguments);
+      div.style.maxHeight = Math.max(120, window.innerHeight - div.getBoundingClientRect().top) + 'px';
+    };
+    div.addEventListener('wheel', function (e) {
+      if (div.scrollHeight <= div.clientHeight || e.ctrlKey) return;
+      div.scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      e.preventDefault();
+    }, { passive: false });
     toolbox.position();
+    document.getElementById('blocklyDiv').addEventListener('pointerdown', function (e) {
+      if (document.activeElement === input && !holder.contains(e.target)) input.blur();
+    }, true);
   }
 
   window.addEventListener('load', function () {

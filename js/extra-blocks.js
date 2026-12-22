@@ -522,7 +522,7 @@
         used.map(function (n) { return PRELUDE[n]; }).join('\n') + '\n\n' + code;
     }
     // Without this OpenSCAD draws a 2 mm circle with 5 or 6 sides.
-    if (/\b(circle|sphere|cylinder|offset)\(/.test(code)) code = '$fs=0.5; // keeps small circles round\n\n' + code;
+    if (/\b(circle|sphere|cylinder|offset)\(/.test(code)) code = '$fs=0.25; // keeps small circles round\n\n' + code;
     return top + (top && '\n') + code + modules.map(function (body, i) {
       return '\n\n' + body.replace('NAME', 'picture_' + (i + 1));
     }).join('');

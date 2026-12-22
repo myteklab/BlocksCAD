@@ -62,7 +62,7 @@
                       <block type="bs_text" id="%=VeXXn7ssw1DM9Qpc3]">
                         <field name="FONT">0</field>
                         <field name="CENTERDROPDOWN">false</field>
-                        <field name="VALIGN">middle</field>
+                        <field name="VALIGN">center</field>
                         <field name="SPACING">1</field>
                         <value name="TEXT">
                           <block type="variables_get" id="vWLBPJ@%33#uc/7{_uFr">
@@ -141,7 +141,7 @@
       </block>
     </statement>
   </block>
-  <block type="color" id="p6L@ZL[jI]2SvuL0o*i." x="20" y="260">
+  <block type="color" id="p6L@ZL[jI]2SvuL0o*i." x="20" y="690">
     <value name="COLOR">
       <shadow type="colour_picker" id="YLpwU0+BfRsvjsE9lrbd">
         <field name="COLOUR">#ffd166</field>
@@ -174,7 +174,7 @@
           <block type="bs_text" id="nr1=H0Y@l2b68I5W!?-1">
             <field name="FONT">0</field>
             <field name="CENTERDROPDOWN">false</field>
-            <field name="VALIGN">middle</field>
+            <field name="VALIGN">center</field>
             <field name="SPACING">1</field>
             <value name="TEXT">
               <block type="variables_get" id="z8*j,c3g|IxWN~%`,]BY">

@@ -17,7 +17,10 @@ var ExtraModules = (function () {
   }
 
   // Upstream gives a circle 5 sides when it is small enough, so a 1.5 mm button came out as a
-  // blob and an eye as a triangle. Only circles with no side count of their own are changed.
+  // blob and an eye as a triangle. Now it is 24 from 1 mm up, times the Low / Medium / High
+  // setting, and never under 16. Upstream's 30 for a big circle would be rounder still, but 21
+  // dice pips at 30 took more than twice as long to draw. The exported file asks OpenSCAD for
+  // about the same with $fs. Only circles with no side count of their own are changed.
   // The translator keeps its Context to itself, so this waits for the first module that has one.
   function smoothSmallCircles(Context) {
     if (Context.keepsSmallCirclesRound) return;
@@ -25,8 +28,12 @@ var ExtraModules = (function () {
     var fragments = Context.get_fragments_from_r;
     Context.get_fragments_from_r = function (r, ctx) {
       var n = fragments(r, ctx);
-      if (r > 1e-6 && r < 3 && n < 16 && !(Context.contextVariableLookup(ctx, '$fn', 0) > 0)) return 16;
-      return n;
+      if (!(r > 1e-6) || Context.contextVariableLookup(ctx, '$fn', 0) > 0) return n;
+      return Math.max(n, 16, Math.ceil(Blockscad.resolution * Math.min(24, r * 24)));
+    };
+    // Round edges and hollow roll a ball over the whole surface, where every side costs time.
+    Context.sidesOfTool = function (r, ctx) {
+      return Math.max(fragments(r, ctx), r < 3 ? 16 : 8);
     };
   }
 
@@ -40,6 +47,7 @@ var ExtraModules = (function () {
       ctx: inner,
       values: values,
       segments: function (r) { return Context.get_fragments_from_r(Math.abs(r), inner); },
+      toolSides: function (r) { return Context.sidesOfTool(Math.abs(r), inner); },
       fontResolution: function () { return Context.get_font_resolution(inner); }
     };
   }
@@ -93,11 +101,11 @@ var ExtraModules = (function () {
   // the size of what is inside them, which OpenSCAD cannot ask for, so the render reports it back
   // and the OpenSCAD export writes it as plain numbers.
   define('bs_round_edges', ['r', 'n'], { r: 1, n: -1 }, { children: true, run: 'roundEdges' }, function (v, a) {
-    return [v.r, Math.max(8, a.segments(v.r)), v.n];
+    return [v.r, a.toolSides(v.r), v.n];
   });
 
   define('bs_shell', ['thickness', 'open_top'], { thickness: 1, open_top: false }, { children: true, run: 'shell' }, function (v, a) {
-    return [v.thickness, !!v.open_top, Math.max(8, a.segments(v.thickness))];
+    return [v.thickness, !!v.open_top, a.toolSides(v.thickness)];
   });
 
   define('bs_on_floor', ['n'], { n: -1 }, { children: true, run: 'onFloor' }, function (v) { return [v.n]; });

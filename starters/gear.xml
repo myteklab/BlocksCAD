@@ -16,7 +16,7 @@
   <block type="bs_slider" id="=w|8!:Kf]T-%N/VbxNmw" x="20" y="140">
     <field name="VAR">hole</field>
     <field name="MIN">2</field>
-    <field name="MAX">6</field>
+    <field name="MAX">5</field>
     <field name="START">3</field>
   </block>
   <block type="color" id="T.!CiDE(|@k)gS;z5f(J" x="20" y="200">

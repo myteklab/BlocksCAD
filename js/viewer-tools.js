@@ -8,6 +8,7 @@
 //   sendToPrinter(stl, name)    a Blob
 //   openInOpenSCAD(code, name)
 //   savePicture(png, name)      a Blob
+//   savesToFiles        true if saved files go to the page's own storage and not to a download
 // Anything not set falls back to plain browser behavior, or its button stays hidden.
 
 (function () {
@@ -15,6 +16,12 @@
   Blockscad.setHost = function (host) {
     Object.keys(host).forEach(function (k) { Blockscad.host[k] = host[k]; });
     if (document.getElementById('bs-big-blocks')) Blockscad.setBigBlocks(wantsBig(), false);
+    if (Blockscad.host.savesToFiles) {
+      ['SAVE_BLOCKS_LOCAL', 'SAVE_SCAD_LOCAL'].forEach(function (key) {
+        $('#file-menu a').filter(function () { return $(this).text().trim() === Blockscad.Msg[key]; })
+          .text(Blockscad.Msg[key].replace('to your Computer', 'to My Files'));
+      });
+    }
     window.dispatchEvent(new Event('bs-host'));
   };
 
@@ -28,6 +35,22 @@
   function viewer() {
     return Blockscad.gProcessor && Blockscad.gProcessor.viewer;
   }
+
+  // Everything along the bottom of the 3D view, stacked, so that a message or Print Check sits
+  // above the buttons even where they need two rows.
+  Blockscad.viewDock = function () {
+    var dock = document.getElementById('bs-dock');
+    var v = viewer();
+    var holder = v && v.renderer && v.renderer.domElement.parentElement;
+    if (dock || !holder) return dock;
+    dock = document.createElement('div');
+    dock.id = 'bs-dock';
+    holder.appendChild(dock);
+    // Beside Render there was only room for the first few words of an error.
+    var error = document.getElementById('error-message');
+    if (error) dock.appendChild(error);
+    return dock;
+  };
 
   // ---- view buttons ----
 
@@ -51,9 +74,9 @@
 
   function addViewButtons() {
     var v = viewer();
-    var holder = v && v.renderer && v.renderer.domElement.parentElement;
+    var dock = Blockscad.viewDock();
     // fixViewer in index.html swaps the camera controls in first; the buttons drive those.
-    if (!holder || !v.controls || !v.controls.targetSpherical) return false;
+    if (!dock || !v.controls || !v.controls.targetSpherical) return false;
     var row = document.createElement('div');
     row.id = 'bs-views';
     VIEWS.forEach(function (view) {
@@ -67,7 +90,7 @@
       }));
     });
     row.appendChild(button('Save a picture', 'Save what you see as a PNG', Blockscad.savePicture));
-    holder.appendChild(row);
+    dock.appendChild(row);
     Blockscad.viewButtons = row;
     window.dispatchEvent(new Event('bs-view-buttons'));
     return true;
@@ -96,7 +119,7 @@
       div = document.createElement('div');
       div.id = 'bs-tell';
       div.setAttribute('role', 'status');
-      (document.getElementById('paneContainer') || document.body).appendChild(div);
+      (Blockscad.viewDock() || document.body).appendChild(div);
     }
     div.textContent = text;
     div.classList.add('on');

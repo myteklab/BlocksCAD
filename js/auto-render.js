@@ -19,7 +19,7 @@
   var timer = null;
   var live = false;       // a slider is being dragged
   var changedMidway = false;
-  var box = null, said = null;
+  var box = null, said = null, note = null;
 
   function proc() { return Blockscad.gProcessor; }
 
@@ -44,6 +44,30 @@
 
   function say(text) {
     if (said) said.textContent = text;
+  }
+
+  // Too long to sit beside Render, so it goes over the model with the other messages.
+  function wait(text) {
+    if (!note) {
+      var dock = text && Blockscad.viewDock();
+      if (!dock) return;
+      note = document.createElement('div');
+      note.id = 'bs-note';
+      note.setAttribute('role', 'status');
+      dock.appendChild(note);
+    }
+    note.textContent = text;
+  }
+
+  // A text box is empty for a moment every time a name is retyped.
+  function blankTextBox() {
+    var blocks = Blockscad.workspace.getAllBlocks();
+    return blocks.some(function (b) {
+      if (b.type !== 'bs_textbox' || b.disabled || b.getFieldValue('TEXT').trim()) return false;
+      return blocks.some(function (u) {
+        return u.type === 'variables_get' && Blockly.Names.equals(u.getFieldValue('VAR'), b.getFieldValue('VAR'));
+      });
+    });
   }
 
   // ---- keeping the last model on screen until the next one is ready ----
@@ -120,6 +144,7 @@
     Blockscad.illegalValue = [];
     Blockscad.invalidTriangleSide = [];
     Blockscad.invalidTriangleAngle = [];
+    if (blankTextBox()) return { wait: 'Waiting: a text box is empty' };
     var code = Blockscad.codeForRender();
     var missing = Blockscad.missingFields.length;
     var bad = Blockscad.illegalValue.length + Blockscad.invalidTriangleSide.length + Blockscad.invalidTriangleAngle.length;
@@ -132,21 +157,29 @@
     return { code: code + '\n' + resolution() };
   }
 
+  // A stopped render drew nothing, so its code must not count as shown. Letting go of a slider
+  // mid-render used to leave the model on the value before.
+  function stop() {
+    proc().abort();
+    shownCode = null;
+  }
+
   function draw() {
     timer = null;
     if (!active() || !proc()) return;
     if (Blockly.dragMode_ !== Blockly.DRAG_NONE && !live) return soon(200);
     if (proc().processing) {
       if (live) { changedMidway = true; return; }
-      proc().abort();
+      stop();
     }
     var now = look();
+    wait(now.wait || '');
     if (now.empty) {
       shownCode = null;
       if (proc().hasSolid()) clearViewer.call(proc());
       return say('');
     }
-    if (now.wait) return say(now.wait);
+    if (now.wait) return say('');
     if (now.code === shownCode && proc().hasSolid()) return say(lastMs === null ? '' : seconds(lastMs));
     Blockscad.autoRendering = true;
     render.call(Blockscad);
@@ -161,6 +194,7 @@
   var render = Blockscad.doRender;
   Blockscad.doRender = function () {
     clearTimeout(timer);
+    wait('');
     Blockscad.autoRendering = false;
     shownCode = null;
     try { shownCode = look().code || null; } catch (e) {}
@@ -176,7 +210,7 @@
       else if (!timer) soon(20);
       return;
     }
-    if (proc().processing && Blockscad.autoRendering) proc().abort();
+    if (proc().processing && Blockscad.autoRendering) stop();
     soon();
   }
 
@@ -218,10 +252,14 @@
       said = document.createElement('span');
       said.id = 'bs-render-time';
       said.setAttribute('aria-live', 'polite');
-      button.parentNode.insertBefore(label, button.nextSibling);
-      button.parentNode.insertBefore(said, label.nextSibling);
+      var holder = document.createElement('div');
+      holder.id = 'bs-auto-box';
+      holder.appendChild(label);
+      holder.appendChild(said);
+      button.parentNode.insertBefore(holder, button.nextSibling);
       box.addEventListener('change', function () {
         choice = box.checked ? 'on' : 'off';
+        wait('');
         try { localStorage.setItem(OFF_KEY, box.checked ? '0' : '1'); } catch (e) {}
         showState();
         if (box.checked) soon(0);

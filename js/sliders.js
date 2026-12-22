@@ -148,8 +148,15 @@
       if (!list.length) return;
       panel = document.createElement('div');
       panel.id = 'bs-sliders';
-      // Blockly listens for Delete and Ctrl+Z on the whole page.
-      panel.addEventListener('keydown', function (e) { e.stopPropagation(); });
+      // Blockly listens for Delete and Ctrl+Z on the whole page. Typing keeps them to itself; a
+      // slider has no use for them, and undo right after a drag has to work.
+      panel.addEventListener('keydown', function (e) {
+        if (e.target.type === 'text') e.stopPropagation();
+      });
+      // Blockly cancels the press, so the browser never takes the focus out of the box.
+      document.getElementById('blocklyDiv').addEventListener('pointerdown', function () {
+        if (panel.contains(document.activeElement)) document.activeElement.blur();
+      }, true);
       holder.appendChild(panel);
     }
     panel.style.display = list.length ? '' : 'none';

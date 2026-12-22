@@ -74,24 +74,24 @@
   <script src="opentype/dist/opentype.min.js"></script>
 
   <!-- New blocks, a faster render worker, and click-a-part-to-find-its-block -->
-  <script src="js/extra-blocks.js?v=7"></script>
-  <script src="js/shape-options.js?v=1"></script>
+  <script src="js/extra-blocks.js?v=8"></script>
+  <script src="js/shape-options.js?v=2"></script>
   <script src="js/pattern-list-blocks.js?v=1"></script>
-  <script src="js/render-worker.js?v=4"></script>
+  <script src="js/render-worker.js?v=5"></script>
   <script src="js/pick.js?v=8"></script>
-  <script src="js/auto-render.js?v=1"></script>
-  <script src="js/viewer-tools.js?v=1"></script>
-  <script src="js/sliders.js?v=1"></script>
+  <script src="js/auto-render.js?v=2"></script>
+  <script src="js/viewer-tools.js?v=2"></script>
+  <script src="js/sliders.js?v=2"></script>
   <script src="js/picture-shape.js?v=1"></script>
   <script src="js/code-tab.js?v=1"></script>
-  <script src="js/print-check.js?v=1"></script>
-  <script src="js/block-search.js?v=1"></script>
+  <script src="js/print-check.js?v=2"></script>
+  <script src="js/block-search.js?v=2"></script>
   <script src="js/project-load.js?v=1"></script>
 
   <!-- BlocksCAD CSS -->
   <link rel="stylesheet" href="dist/style-0272123afe.css">
 
-  <link rel="stylesheet" href="css/additions.css?v=1">
+  <link rel="stylesheet" href="css/additions.css?v=2">
 
   <style>
     /* CRITICAL: Suppress welcome/tutorial modals immediately */
@@ -621,8 +621,8 @@
     #axesButton:hover, #cameraButton:hover {
       background-color: rgba(255,255,255,0.1) !important;
     }
+    /* The button is inverted already. Inverting the picture too turned it black again. */
     #zInButton img, #zOutButton img, #zResetButton img, #cameraButton img {
-      filter: invert(1) brightness(0.85) !important;
       width: 22px !important;
       height: 22px !important;
     }
@@ -885,6 +885,8 @@
         if (!target) return false;
         var el = target;
         while (el) {
+          // The search box is a real text field, and only a real press can put the cursor in it.
+          if (el.id === 'bs-search') return false;
           if (el.classList && (
             el.classList.contains('blocklyFlyout') ||
             el.classList.contains('blocklyToolboxDiv')
@@ -1101,6 +1103,8 @@
       function fromTrackpad(e) {
         if (Date.now() - lastWheel > 250) {
           if (e.deltaMode !== 0) onTrackpad = false;
+          // Some mice report the way a trackpad does, but no swipe starts with a move this big.
+          else if (!e.deltaX && Math.abs(e.deltaY) >= 100) onTrackpad = false;
           else if (e.deltaX && e.deltaY) onTrackpad = true;
           else if (e.wheelDelta === undefined) onTrackpad = Math.abs(e.deltaY || e.deltaX) < 50;
           else onTrackpad = Math.abs(e.wheelDelta + 3 * (e.deltaY || e.deltaX)) < 3;
@@ -1124,7 +1128,8 @@
           self.targetTarget.addScaledVector(right, e.deltaX * perPixel);
           self.targetTarget.addScaledVector(up, -e.deltaY * perPixel);
         } else {
-          var notches = e.wheelDelta ? -e.wheelDelta / 120 : (e.deltaMode ? e.deltaY / 3 : e.deltaY / 100);
+          var asTrackpad = e.wheelDelta === -3 * e.deltaY;
+          var notches = e.wheelDelta && !asTrackpad ? -e.wheelDelta / 120 : (e.deltaMode ? e.deltaY / 3 : e.deltaY / 100);
           zoom = Math.pow(self.zoomSpeed, Math.max(-3, Math.min(3, notches)));
         }
         self.targetSpherical.radius = Math.max(self.minDistance, Math.min(self.maxDistance, self.targetSpherical.radius * zoom));
@@ -1277,6 +1282,18 @@
       this.startAnimating();
     };
 
+    // The front of a model faces -Y, as in OpenSCAD and the GLB export. Upstream had front on
+    // the +X side, and its top view was turned 45 degrees.
+    var VIEW_POSITIONS = {
+      'diagonal': [100, -100, 60],
+      'top': [0, -0.1, 90],
+      'bottom': [0, -0.1, -90],
+      'front': [0, -90, 0],
+      'right': [90, 0, 0],
+      'back': [0, 90, 0],
+      'left': [-90, 0, 0]
+    };
+
     function fixViewerControls(viewer) {
       if (!viewer || !viewer.camera || !viewer.renderer) return;
       var domElement = viewer.renderer.domElement;
@@ -1293,18 +1310,7 @@
           var menu = document.getElementById('viewMenu');
           view = menu ? menu.value : 'diagonal';
         }
-        // The front of a model faces -Y, as in OpenSCAD and the GLB export. Upstream had front on
-        // the +X side, and its top view was turned 45 degrees.
-        var positions = {
-          'diagonal': [100, -100, 60],
-          'top': [0, -0.1, 90],
-          'bottom': [0, -0.1, -90],
-          'front': [0, -90, 0],
-          'right': [90, 0, 0],
-          'back': [0, 90, 0],
-          'left': [-90, 0, 0]
-        };
-        var pos = positions[view] || positions['diagonal'];
+        var pos = VIEW_POSITIONS[view] || VIEW_POSITIONS.diagonal;
         orbitControls.reset(pos);
       };
 
@@ -1363,6 +1369,20 @@
       c.target.fromArray(v.target);
       c.targetTarget.fromArray(v.target);
       c.startAnimating();
+      showViewName(v);
+    }
+
+    // The menu said "diagonal" over a project that opened looking straight down.
+    function showViewName(v) {
+      var menu = document.getElementById('viewMenu');
+      if (!menu) return;
+      var turn = 2 * Math.PI;
+      Object.keys(VIEW_POSITIONS).forEach(function(name) {
+        var p = VIEW_POSITIONS[name];
+        var phi = Math.acos(p[2] / Math.hypot(p[0], p[1], p[2]));
+        var off = Math.abs((v.theta - Math.atan2(p[0], p[1])) / turn);
+        if (Math.abs(phi - v.phi) < 0.06 && Math.abs(off - Math.round(off)) * turn < 0.02) menu.value = name;
+      });
     }
 
     window.applyGalleryView = function(v) {

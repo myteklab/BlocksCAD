@@ -42,6 +42,7 @@
       var across = this.getField('CENTERDROPDOWN');
       across.menuGenerator_ = ACROSS;
       across.setValue('false');
+      across.setText('left'); // it still showed upstream's name for this value, "not centered"
       this.appendDummyInput('OPTIONS').setAlign(Blockly.ALIGN_RIGHT)
         .appendField(new Blockly.FieldDropdown(DOWN), 'VALIGN')
         .appendField(' letter spacing')
