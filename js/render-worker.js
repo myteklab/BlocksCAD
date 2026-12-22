@@ -141,7 +141,7 @@
       '(' + workerMain.toString() + ')();\n';
     var url = Blockscad.textToBlobUrl(source);
     var worker = new Worker(url);
-    var state = { worker: worker, onMessage: null, pictures: {} };
+    var state = { worker: worker, onMessage: null, pictures: {}, cold: true };
     worker.onmessage = function (e) {
       if (e.data && e.data.cmd === 'engine') {
         Blockscad.renderEngine = e.data;
@@ -192,7 +192,8 @@
         Blockscad.shownTables = tables;
         Blockscad.measured = {};
         Object.keys(d.measured || {}).forEach(function (n) { Blockscad.measured[tables.measure[n]] = d.measured[n]; });
-        Blockscad.lastRenderStats = { ms: d.ms, total: d.total, arrived: Date.now(), fast: d.fast, fallback: d.fallback, fallbackWhy: d.fallbackWhy };
+        Blockscad.lastRenderStats = { ms: d.ms, total: d.total, arrived: Date.now(), cold: state.cold, fast: d.fast, fallback: d.fallback, fallbackWhy: d.fallbackWhy };
+        state.cold = false;
         callback('finalMesh', obj);
       } else if (d.cmd === 'error') {
         fail(callback, d.err);

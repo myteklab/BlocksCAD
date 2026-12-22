@@ -47,6 +47,30 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await wide(25);
       assert.match(said(), /s$/);
     },
+    async 'only a warmed-up draw can turn Auto off'() {
+      const box = d.querySelector('#bs-auto input');
+      const took = (total, cold) => {
+        S.lastRenderStats = { total, cold, arrived: Date.now() };
+        d.body.dispatchEvent(new w.Event('renderDone'));
+        return box.checked;
+      };
+      h.loadBlocks(w, cube(10, 10, 10));
+      await wide(10);
+      await h.render(w);
+      assert.equal(S.lastRenderStats.cold, false, 'the same worker again');
+      S.doRender();
+      proc.abort();
+      await h.render(w);
+      assert.equal(S.lastRenderStats.cold, true, 'a new worker after a stopped draw');
+      assert.equal(took(6500, true), true);
+      assert.equal(took(12000, true), false);
+      assert.equal(took(6500, true), false);
+      assert.equal(took(300, false), true);
+      assert.equal(took(2000, false), false);
+      assert.equal(took(300, false), true);
+      h.loadBlocks(w, cube(25, 10, 10));
+      await wide(25);
+    },
     async 'an empty spot keeps the last model and does not complain'() {
       S.workspace.getTopBlocks()[0].getInputTargetBlock('XVAL').dispose();
       await sleep(900);

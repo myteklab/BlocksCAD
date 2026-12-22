@@ -6,6 +6,9 @@
 
 (function () {
   var SLOW = 1500;
+  // A new worker's first draw also reads the fonts and runs code the browser has not warmed up:
+  // 6.5 s for a model that then took 1.1 s. It only counts when no start-up could explain it.
+  var SLOW_COLD = 10000;
   var WAIT = 600;
   var OFF_KEY = 'blockscad_auto_render_off';
 
@@ -15,6 +18,7 @@
   try { if (localStorage.getItem(OFF_KEY) === '1') choice = 'off'; } catch (e) {}
 
   var lastMs = null;
+  var countedMs = null;   // the last time that says something about the model
   var shownCode = null;
   var timer = null;
   var live = false;       // a slider is being dragged
@@ -25,7 +29,7 @@
 
   function active() {
     if (choice) return choice === 'on';
-    return !(lastMs > SLOW);
+    return !(countedMs > SLOW);
   }
 
   function showState() {
@@ -34,7 +38,7 @@
     var label = box.parentNode;
     label.title = active() ? 'Draws the model again after each change.'
       : (choice === 'off' ? 'Check this to draw the model again after each change.'
-        : 'Off because this model takes ' + seconds(lastMs) + ' to draw. Check it to keep it on anyway.');
+        : 'Off because this model takes ' + seconds(countedMs) + ' to draw. Check it to keep it on anyway.');
   }
 
   function seconds(ms) {
@@ -220,6 +224,7 @@
     if (p.hasError || !stats || !p.hasSolid()) say('');
     else {
       lastMs = stats.total + (Date.now() - stats.arrived);
+      if (!stats.cold || lastMs > SLOW_COLD) countedMs = lastMs;
       say(seconds(lastMs));
       showState();
     }
